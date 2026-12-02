@@ -12,22 +12,232 @@ export function shuffleArray<T>(array: T[]): T[] {
 }
 
 /**
- * Generates a specific number of strictly UNIQUE, balanced questions for a single subject.
- * - Enforces zero duplicate questions per session.
- * - Enforces exactly 4 distinct options per question.
- * - Draws from approvedPool and falls back seamlessly to the curated SEED_QUESTIONS bank.
+ * Normalizes a requested schoolLevel string into a canonical matching key.
+ */
+function normalizeLevelKey(level?: string): 'primary' | 'ks3' | 'gcse' | 'alevel' | 'higher' | 'all' {
+  if (!level) return 'all';
+  const low = level.toLowerCase();
+  if (low.includes('all')) return 'all';
+  if (low.includes('primary') || low.includes('eyfs') || low.includes('ks1') || low.includes('ks2') || low.includes('4–11') || low.includes('4-11') || low.includes('11+')) {
+    return 'primary';
+  }
+  if (low.includes('ks3') || low.includes('11–14') || low.includes('11-14') || low.includes('year 7')) {
+    return 'ks3';
+  }
+  if (low.includes('gcse') || low.includes('ks4') || low.includes('aqa') || low.includes('14–16') || low.includes('14-16')) {
+    return 'gcse';
+  }
+  if (low.includes('a-level') || low.includes('sixth') || low.includes('16–18') || low.includes('16-18')) {
+    return 'alevel';
+  }
+  if (low.includes('higher') || low.includes('adult') || low.includes('university') || low.includes('18+')) {
+    return 'higher';
+  }
+  return 'all';
+}
+
+export function doesQuestionMatchLevel(q: Question, schoolLevel?: string): boolean {
+  const target = normalizeLevelKey(schoolLevel);
+  if (target === 'all') return true;
+
+  const haystack = [
+    q.educationLevel || '',
+    q.ageGroup || '',
+    q.topic || '',
+    q.id || '',
+    ...(Array.isArray(q.tags) ? q.tags : [])
+  ].join(' ').toLowerCase();
+
+  if (target === 'primary') {
+    return (
+      haystack.includes('primary') ||
+      haystack.includes('ks1') ||
+      haystack.includes('ks2') ||
+      haystack.includes('eyfs') ||
+      haystack.includes('sats') ||
+      haystack.includes('11+') ||
+      (!haystack.includes('ks3') && !haystack.includes('gcse') && !haystack.includes('aqa') && !haystack.includes('a-level') && !haystack.includes('higher-adult') && !haystack.includes('university'))
+    );
+  }
+  if (target === 'ks3') {
+    return haystack.includes('ks3') || haystack.includes('year 7') || haystack.includes('year 8') || haystack.includes('year 9');
+  }
+  if (target === 'gcse') {
+    return haystack.includes('gcse') || haystack.includes('aqa') || haystack.includes('igcse') || haystack.includes('ks4') || haystack.includes('edexcel 1ma1');
+  }
+  if (target === 'alevel') {
+    return haystack.includes('a-level') || haystack.includes('alevel') || haystack.includes('sixth form') || haystack.includes('9ma0') || haystack.includes('7357') || haystack.includes('7717') || haystack.includes('tmua') || haystack.includes('mat');
+  }
+  if (target === 'higher') {
+    return haystack.includes('higher-adult') || haystack.includes('adult') || haystack.includes('university') || haystack.includes('functional skills') || haystack.includes('gmat') || haystack.includes('gre') || haystack.includes('shl');
+  }
+  return true;
+}
+
+/**
+ * Generates level-appropriate procedural fallback questions if targetCount exceeds the curated bank.
+ */
+function generateLevelProceduralQuestion(
+  subject: SubjectType,
+  counter: number,
+  levelKey: 'primary' | 'ks3' | 'gcse' | 'alevel' | 'higher' | 'all'
+): Question {
+  const timestamp = Date.now();
+
+  if (subject === 'Mathematics') {
+    if (levelKey === 'primary') {
+      const a = 15 + (counter * 4) + (counter % 9);
+      const b = 4 + (counter % 7);
+      const total = a * b;
+      return {
+        id: `dyn-math-pri-${timestamp}-${counter}`,
+        subject: 'Mathematics',
+        topic: 'Primary Multiplication & Word Problems',
+        difficulty: 'Easy',
+        educationLevel: 'Primary',
+        questionText: `A primary school library has ${a} shelves, and each shelf holds ${b} storybooks. How many storybooks are on the shelves altogether? (Practice #${counter})`,
+        options: shuffleArray([`${total}`, `${total + b}`, `${Math.max(1, total - b)}`, `${total + 10}`]),
+        correctAnswer: `${total}`,
+        explanation: `Multiply the number of shelves by books per shelf: ${a} × ${b} = ${total}.`,
+        stepByStepSolution: `Step 1: Shelves = ${a}.\nStep 2: Books per shelf = ${b}.\nStep 3: ${a} × ${b} = ${total} storybooks.`,
+        sourceType: 'curated_seed',
+        approved: true,
+        tags: ['Primary', 'KS2', 'Arithmetic'],
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    if (levelKey === 'alevel' || levelKey === 'higher') {
+      const k = 2 + (counter % 6);
+      const xVal = 2 + (counter % 4);
+      const deriv = 3 * k * xVal * xVal + 4;
+      const levelLabel = levelKey === 'higher' ? 'Higher-Adult' : 'A-Level';
+      return {
+        id: `dyn-math-adv-${timestamp}-${counter}`,
+        subject: 'Mathematics',
+        topic: levelKey === 'higher' ? 'Calculus & Quantitative Analysis' : 'A-Level Differentiation',
+        difficulty: 'Hard',
+        educationLevel: levelLabel,
+        questionText: `Given f(x) = ${k}x³ + 4x - ${counter + 3}, compute the instantaneous gradient f'(${xVal}) at x = ${xVal}. (Item #${counter})`,
+        options: shuffleArray([`${deriv}`, `${deriv + 6}`, `${Math.max(1, deriv - 4)}`, `${deriv + 12}`]),
+        correctAnswer: `${deriv}`,
+        explanation: `Differentiate term by term: f'(x) = ${3 * k}x² + 4. Evaluating at x = ${xVal} gives ${3 * k}(${xVal}²) + 4 = ${deriv}.`,
+        stepByStepSolution: `Step 1: Apply power rule: d/dx(${k}x³ + 4x - ${counter + 3}) = ${3 * k}x² + 4.\nStep 2: Substitute x = ${xVal}: ${3 * k} × ${xVal * xVal} + 4 = ${deriv}.`,
+        sourceType: 'curated_seed',
+        approved: true,
+        tags: [levelLabel, 'Calculus', 'Differentiation'],
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    const a = 5 + (counter % 8);
+    const xAns = 3 + ((counter * 2) % 11);
+    const rhs = a * xAns + (counter + 7);
+    const levelLabel = levelKey === 'gcse' ? 'GCSE' : levelKey === 'ks3' ? 'KS3' : 'All Levels';
+    return {
+      id: `dyn-math-sec-${timestamp}-${counter}`,
+      subject: 'Mathematics',
+      topic: levelKey === 'gcse' ? 'GCSE Linear & Algebraic Manipulation' : 'Algebraic Equations',
+      difficulty: 'Medium',
+      educationLevel: levelLabel,
+      questionText: `Solve the linear equation for x: ${a}x + ${counter + 7} = ${rhs}. (Set #${counter})`,
+      options: shuffleArray([`${xAns}`, `${xAns + 2}`, `${Math.max(1, xAns - 1)}`, `${xAns + 4}`]),
+      correctAnswer: `${xAns}`,
+      explanation: `Subtract ${counter + 7} from ${rhs} to get ${a * xAns}, then divide by ${a}: x = ${xAns}.`,
+      stepByStepSolution: `Step 1: ${a}x = ${rhs} - ${counter + 7} = ${a * xAns}.\nStep 2: x = ${a * xAns} ÷ ${a} = ${xAns}.`,
+      sourceType: 'curated_seed',
+      approved: true,
+      tags: [levelLabel, 'Algebra'],
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  if (subject === 'English') {
+    const vocabBank = [
+      { word: 'RESILIENT', ans: 'Able to recover quickly from difficulties', dist: ['Fragile and brittle', 'Unwilling to speak', 'Excessively hurried'] },
+      { word: 'COHERENT', ans: 'Logical, consistent, and clearly connected', dist: ['Confused and scattered', 'Loud and chaotic', 'Outdated and obsolete'] },
+      { word: 'AMBIGUOUS', ans: 'Open to more than one interpretation; unclear', dist: ['Exact and unmistakable', 'Brief and pointed', 'Cheerful and bright'] },
+      { word: 'PRAGMATIC', ans: 'Dealing with things sensibly and realistically', dist: ['Purely theoretical', 'Emotionally impulsive', 'Overly ornate'] },
+      { word: 'UBIQUITOUS', ans: 'Present, appearing, or found everywhere', dist: ['Extremely rare', 'Deeply hidden', 'Strictly local'] },
+      { word: 'MITIGATE', ans: 'Make less severe, serious, or painful', dist: ['Worsen intentionally', 'Delay indefinitely', 'Measure accurately'] },
+      { word: 'METICULOUS', ans: 'Showing great attention to detail; very careful', dist: ['Careless and hasty', 'Generous with money', 'Stubbornly silent'] },
+      { word: 'CANDID', ans: 'Truthful, straightforward, and frank', dist: ['Secretive and evasive', 'Overly dramatic', 'Uncertain'] },
+      { word: 'EPHEMERAL', ans: 'Lasting for a very short time', dist: ['Everlasting', 'Monumental', 'Repetitive'] },
+      { word: 'CONCISE', ans: 'Giving a lot of information clearly in a few words', dist: ['Rambling and repetitive', 'Vague and empty', 'Poetic and rhyming'] }
+    ];
+    const item = vocabBank[(counter - 1) % vocabBank.length];
+    const levelLabel =
+      levelKey === 'primary' ? 'Primary' :
+      levelKey === 'ks3' ? 'KS3' :
+      levelKey === 'gcse' ? 'GCSE' :
+      levelKey === 'alevel' ? 'A-Level' :
+      levelKey === 'higher' ? 'Higher-Adult' : 'All Levels';
+
+    return {
+      id: `dyn-eng-${timestamp}-${counter}`,
+      subject: 'English',
+      topic: 'Vocabulary, Semantics & Usage',
+      difficulty: levelKey === 'primary' ? 'Easy' : levelKey === 'alevel' || levelKey === 'higher' ? 'Hard' : 'Medium',
+      educationLevel: levelLabel,
+      questionText: `Select the definition that most accurately reflects the formal meaning of "${item.word}" (Context Drill #${counter}).`,
+      options: shuffleArray([item.ans, ...item.dist]),
+      correctAnswer: item.ans,
+      explanation: `"${item.word}" means ${item.ans.toLowerCase()}.`,
+      stepByStepSolution: `Lexical check: "${item.word}" corresponds directly to "${item.ans}".`,
+      sourceType: 'curated_seed',
+      approved: true,
+      tags: [levelLabel, 'Vocabulary'],
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  // Verbal Reasoning
+  const step = 2 + (counter % 6);
+  const start = 5 + counter * 2;
+  const n1 = start;
+  const n2 = n1 + step;
+  const n3 = n2 + step;
+  const n4 = n3 + step;
+  const correct = `${n4 + step}`;
+  const levelLabel =
+    levelKey === 'primary' ? 'Primary' :
+    levelKey === 'ks3' ? 'KS3' :
+    levelKey === 'gcse' ? 'GCSE' :
+    levelKey === 'alevel' ? 'A-Level' :
+    levelKey === 'higher' ? 'Higher-Adult' : 'All Levels';
+
+  return {
+    id: `dyn-vr-${timestamp}-${counter}`,
+    subject: 'Verbal Reasoning',
+    topic: 'Logical Sequences & Inductive Patterning',
+    difficulty: levelKey === 'primary' ? 'Easy' : 'Medium',
+    educationLevel: levelLabel,
+    questionText: `Identify the next value in this logical progression: ${n1}, ${n2}, ${n3}, ${n4}, ( ? ) (Pattern #${counter})`,
+    options: shuffleArray([correct, `${n4 + step + 2}`, `${n4 + step - 1}`, `${n4 + step + 4}`]),
+    correctAnswer: correct,
+    explanation: `Each consecutive term increases by +${step}: ${n4} + ${step} = ${correct}.`,
+    stepByStepSolution: `Step 1: Interval = ${n2} - ${n1} = +${step}.\nStep 2: ${n4} + ${step} = ${correct}.`,
+    sourceType: 'curated_seed',
+    approved: true,
+    tags: [levelLabel, 'Sequences', 'Reasoning'],
+    createdAt: new Date().toISOString()
+  };
+}
+
+/**
+ * Generates a specific number of strictly UNIQUE questions for a single subject,
+ * prioritizing questions tailored to the selected schoolLevel / education stage.
  */
 export function buildSubjectQuestions(
   approvedPool: Question[],
   subject: SubjectType,
   targetCount: number = 50,
-  sessionUsedKeys: Set<string> = new Set<string>()
+  sessionUsedKeys: Set<string> = new Set<string>(),
+  schoolLevel?: string
 ): Question[] {
-  // Combine approvedPool with SEED_QUESTIONS for maximum variety
   const combinedCandidates: Question[] = [];
   const candidateKeys = new Set<string>();
 
-  // Add from approvedPool first
   for (const q of approvedPool) {
     if (q && q.subject === subject) {
       const key = normalizeQuestionText(q.questionText);
@@ -38,7 +248,6 @@ export function buildSubjectQuestions(
     }
   }
 
-  // Supplement from curated seed bank if needed
   for (const q of SEED_QUESTIONS) {
     if (q && q.subject === subject) {
       const key = normalizeQuestionText(q.questionText);
@@ -49,11 +258,16 @@ export function buildSubjectQuestions(
     }
   }
 
-  // Randomize candidate pool
-  const shuffledCandidates = shuffleArray(combinedCandidates);
+  const levelKey = normalizeLevelKey(schoolLevel);
+  const levelMatches = shuffleArray(combinedCandidates.filter(q => doesQuestionMatchLevel(q, schoolLevel)));
+  const generalFallbacks = levelKey === 'all'
+    ? []
+    : shuffleArray(combinedCandidates.filter(q => !doesQuestionMatchLevel(q, schoolLevel)));
 
   const selected: Question[] = [];
-  for (const q of shuffledCandidates) {
+
+  // 1. Prioritize exact level matches first
+  for (const q of levelMatches) {
     const key = normalizeQuestionText(q.questionText);
     if (!sessionUsedKeys.has(key)) {
       selected.push(sanitizeQuestion(q));
@@ -62,142 +276,72 @@ export function buildSubjectQuestions(
     }
   }
 
-  // Robust procedural generator in the rare event targetCount > available pool
-  let counter = 1;
-  while (selected.length < targetCount) {
-    let newQ: Question | null = null;
-
-    if (subject === 'Mathematics') {
-      const a = 12 + (counter * 3) + Math.floor(Math.random() * 25);
-      const b = 6 + (counter * 2) + Math.floor(Math.random() * 15);
-      const mult = a * b;
-      const qText = `A school supplies depot packs stationery for local academies. If ${a} cartons are dispatched, each containing ${b} geometry sets, how many geometry sets are delivered in total? (Set ${counter})`;
-      const key = normalizeQuestionText(qText);
-
+  // 2. If All Levels or targetCount needs more from pool before procedural
+  if (selected.length < targetCount && levelKey === 'all') {
+    for (const q of shuffleArray(combinedCandidates)) {
+      const key = normalizeQuestionText(q.questionText);
       if (!sessionUsedKeys.has(key)) {
+        selected.push(sanitizeQuestion(q));
         sessionUsedKeys.add(key);
-        newQ = {
-          id: `dyn-math-${Date.now()}-${counter}`,
-          subject: 'Mathematics',
-          topic: 'Arithmetic & Problem Solving',
-          difficulty: 'Hard',
-          questionText: qText,
-          options: shuffleArray([`${mult}`, `${mult + 12}`, `${mult - 10}`, `${mult + 24}`]),
-          correctAnswer: `${mult}`,
-          explanation: `Multiply cartons by items per carton: ${a} × ${b} = ${mult}.`,
-          stepByStepSolution: `Step 1: Quantity of cartons = ${a}.\nStep 2: Sets per carton = ${b}.\nStep 3: Total = ${a} × ${b} = ${mult} geometry sets.`,
-          sourceType: 'curated_seed',
-          approved: true,
-          createdAt: new Date().toISOString()
-        };
-      }
-    } else if (subject === 'English') {
-      const advancedVocabBank = [
-        { word: 'SURREPTITIOUS', ans: 'Kept secret, especially because it would not be approved of', dist: ['Loud and celebratory', 'Open and transparent', 'Careless and sloppy'] },
-        { word: 'UBIQUITOUS', ans: 'Present, appearing, or found everywhere', dist: ['Rare and scarce', 'Deeply buried', 'Ancient and prehistoric'] },
-        { word: 'INDEFATIGABLE', ans: 'Persisting tirelessly; incapable of being fatigued', dist: ['Easily exhausted', 'Frail and sickly', 'Hesitant and doubtful'] },
-        { word: 'SAGACITY', ans: 'The quality of having or showing keen mental discernment and good judgment', dist: ['Foolishness and gullibility', 'Cruelty and spite', 'Sluggishness'] },
-        { word: 'PUGNACIOUS', ans: 'Eager or quick to argue, quarrel, or fight', dist: ['Peaceful and gentle', 'Timid and fearful', 'Generous and charitable'] },
-        { word: 'EXACERBATE', ans: 'Make a problem, bad situation, or negative feeling worse', dist: ['To soothe and alleviate', 'To eliminate entirely', 'To praise openly'] },
-        { word: 'PERFIDIOUS', ans: 'Deceitful and untrustworthy', dist: ['Extremely loyal', 'Humble and quiet', 'Energetic and lively'] },
-        { word: 'EPHEMERAL', ans: 'Lasting for a very short time; transitory', dist: ['Everlasting and permanent', 'Heavy and dense', 'Ancient'] },
-        { word: 'TACITURN', ans: 'Reserved or uncommunicative in speech; saying little', dist: ['Rambling and talkative', 'Furious and shouting', 'Jovial and laughing'] },
-        { word: 'MAGNANIMOUS', ans: 'Generous or forgiving, especially towards a rival or less powerful person', dist: ['Petty and vindictive', 'Arrogant and haughty', 'Greedy and stingy'] },
-        { word: 'SERENDIPITY', ans: 'The occurrence and development of events by chance in a happy or beneficial way', dist: ['Tragic misfortune', 'Careful deliberate planning', 'Sudden disaster'] },
-        { word: 'LACONIC', ans: 'Using very few words; concise to the point of seeming rude', dist: ['Excessively verbose', 'Cheerfully singing', 'Fearful and trembling'] }
-      ];
-
-      const item = advancedVocabBank[(counter - 1) % advancedVocabBank.length];
-      const qText = `Which definition most precisely conveys the meaning of the word "${item.word}" in formal English literature? (Reference #${counter})`;
-      const key = normalizeQuestionText(qText);
-
-      if (!sessionUsedKeys.has(key)) {
-        sessionUsedKeys.add(key);
-        newQ = {
-          id: `dyn-eng-${Date.now()}-${counter}`,
-          subject: 'English',
-          topic: 'Advanced Vocabulary & Semantics',
-          difficulty: 'Hard',
-          questionText: qText,
-          options: shuffleArray([item.ans, ...item.dist]),
-          correctAnswer: item.ans,
-          explanation: `"${item.word}" denotes ${item.ans.toLowerCase()}.`,
-          stepByStepSolution: `Vocabulary root analysis: "${item.word}" accurately aligns with the definition "${item.ans}".`,
-          sourceType: 'curated_seed',
-          approved: true,
-          createdAt: new Date().toISOString()
-        };
-      }
-    } else {
-      // Verbal Reasoning
-      const step = 3 + (counter % 5);
-      const start = 4 + (counter * 3);
-      const n1 = start;
-      const n2 = n1 + step;
-      const n3 = n2 + step;
-      const n4 = n3 + step;
-      const correct = `${n4 + step}`;
-      const qText = `Determine the missing value to continue the mathematical progression: ${n1}, ${n2}, ${n3}, ${n4}, ( ? ) (Progression #${counter})`;
-      const key = normalizeQuestionText(qText);
-
-      if (!sessionUsedKeys.has(key)) {
-        sessionUsedKeys.add(key);
-        newQ = {
-          id: `dyn-vr-${Date.now()}-${counter}`,
-          subject: 'Verbal Reasoning',
-          topic: 'Number Sequences & Operations',
-          difficulty: 'Hard',
-          questionText: qText,
-          options: shuffleArray([
-            correct,
-            `${n4 + step + 2}`,
-            `${n4 + step - 3}`,
-            `${n4 + step + 5}`
-          ]),
-          correctAnswer: correct,
-          explanation: `The common step difference is +${step}: ${n4} + ${step} = ${correct}.`,
-          stepByStepSolution: `Step 1: Calculate sequence interval: ${n2} - ${n1} = ${step}.\nStep 2: Add ${step} to the final term: ${n4} + ${step} = ${correct}.`,
-          sourceType: 'curated_seed',
-          approved: true,
-          createdAt: new Date().toISOString()
-        };
+        if (selected.length === targetCount) break;
       }
     }
+  }
 
-    if (newQ) {
+  // 3. Generate level-matched procedural questions if curated matches for that level are exhausted
+  let counter = 1;
+  while (selected.length < targetCount && counter <= 100) {
+    const newQ = generateLevelProceduralQuestion(subject, counter, levelKey);
+    const key = normalizeQuestionText(newQ.questionText);
+    if (!sessionUsedKeys.has(key)) {
+      sessionUsedKeys.add(key);
       selected.push(sanitizeQuestion(newQ));
     }
     counter++;
   }
 
-  // Final sanity check: ensure strictly targetCount and all sanitized
+  // 4. Safety supplement from broader curated bank if ever still below targetCount
+  if (selected.length < targetCount) {
+    for (const q of generalFallbacks) {
+      const key = normalizeQuestionText(q.questionText);
+      if (!sessionUsedKeys.has(key)) {
+        selected.push(sanitizeQuestion(q));
+        sessionUsedKeys.add(key);
+        if (selected.length === targetCount) break;
+      }
+    }
+  }
+
   return selected.slice(0, targetCount).map(sanitizeQuestion);
 }
 
 /**
- * Builds the complete examination question set:
- * - For 'Mixed': Generates 150 questions organized into 3 sections:
- *   50 Mathematics (Q1-50) + 50 English (Q51-100) + 50 Verbal Reasoning (Q101-150)
- *   Enforces ZERO duplicate questions across the entire 150-question session.
- * - For single subjects: Generates 50 strictly unique questions for the selected subject.
+ * Builds the complete examination question set for any age/education level:
+ * - For 'Mixed': splits target count across Mathematics, English, and Verbal Reasoning (default 150 -> 50/50/50).
+ * - For single subjects: builds targetCount questions (default 50, or 15 for Quick Quiz).
  */
 export function buildDynamic50Exam(
   approvedPool: Question[],
   mode: ExamMode,
-  config?: ExamDifficultyConfig
+  config?: ExamDifficultyConfig,
+  options?: { schoolLevel?: string; totalQuestions?: number }
 ): Question[] {
-  // Session-wide registry to guarantee no question is repeated anywhere in this exam attempt
   const sessionUsedKeys = new Set<string>();
+  const schoolLevel = options?.schoolLevel;
 
   if (mode === 'Mixed') {
-    const mathQuestions = buildSubjectQuestions(approvedPool, 'Mathematics', 50, sessionUsedKeys);
-    const engQuestions = buildSubjectQuestions(approvedPool, 'English', 50, sessionUsedKeys);
-    const vrQuestions = buildSubjectQuestions(approvedPool, 'Verbal Reasoning', 50, sessionUsedKeys);
+    const total = options?.totalQuestions || 150;
+    const perMath = Math.ceil(total / 3);
+    const perEng = Math.round((total - perMath) / 2);
+    const perVr = total - perMath - perEng;
 
-    // Arranged section by section so 5-minute breaks occur naturally between subjects
+    const mathQuestions = buildSubjectQuestions(approvedPool, 'Mathematics', perMath, sessionUsedKeys, schoolLevel);
+    const engQuestions = buildSubjectQuestions(approvedPool, 'English', perEng, sessionUsedKeys, schoolLevel);
+    const vrQuestions = buildSubjectQuestions(approvedPool, 'Verbal Reasoning', perVr, sessionUsedKeys, schoolLevel);
+
     return [...mathQuestions, ...engQuestions, ...vrQuestions];
   }
 
-  // Single Subject Mode (50 questions)
-  return buildSubjectQuestions(approvedPool, mode as SubjectType, 50, sessionUsedKeys);
+  const targetCount = options?.totalQuestions || 50;
+  return buildSubjectQuestions(approvedPool, mode as SubjectType, targetCount, sessionUsedKeys, schoolLevel);
 }

@@ -1,29 +1,11 @@
-import { GoogleGenAI, Type } from '@google/genai';
 import { Question, SubjectType, DifficultyLevel } from '../types';
-
-let genAIInstance: GoogleGenAI | null = null;
-
-function getGenAI(): GoogleGenAI | null {
-  // Try retrieving GEMINI_API_KEY from environment
-  // In client-side Vite builds, import.meta.env.VITE_GEMINI_API_KEY or process.env may be populated
-  const apiKey = (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY)
-    ? process.env.GEMINI_API_KEY
-    : (import.meta as any).env?.VITE_GEMINI_API_KEY || (import.meta as any).env?.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return null;
-  }
-  if (!genAIInstance) {
-    genAIInstance = new GoogleGenAI({ apiKey });
-  }
-  return genAIInstance;
-}
 
 export interface GenerateQuestionsParams {
   subject: SubjectType;
   topic?: string;
   categories?: string[];
   difficulty: DifficultyLevel;
+  educationLevel?: string;
   count: number;
   referenceContext?: string;
 }
@@ -48,6 +30,7 @@ export async function generateAIQuestions(params: GenerateQuestionsParams): Prom
             subject: (item.subject || params.subject) as SubjectType,
             topic: item.topic || fallbackTopic,
             difficulty: (item.difficulty || params.difficulty) as DifficultyLevel,
+            educationLevel: item.educationLevel || params.educationLevel || 'All Levels',
             questionText: item.questionText,
             options: item.options,
             correctAnswer: item.correctAnswer,
@@ -61,19 +44,17 @@ export async function generateAIQuestions(params: GenerateQuestionsParams): Prom
       }
     }
   } catch (err) {
-    console.warn('Backend question generator call encountered issue, using robust client generator fallback:', err);
+    console.warn('Backend question generator call encountered issue, using robust procedural generator fallback:', err);
   }
 
-  // Robust algorithmic 11+ dynamic question generator fallback
   return generateProceduralQuestions(params);
 }
 
-// Procedural fallback generator that creates mathematically and logically rigorous 11+ questions
 function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Question, 'id'>[] {
   const result: Omit<Question, 'id'>[] = [];
+  const edLevel = params.educationLevel || 'All Levels';
 
   for (let i = 0; i < params.count; i++) {
-    const salt = Math.floor(Math.random() * 80) + 12;
     const activeTopic = (params.categories && params.categories.length > 0)
       ? params.categories[i % params.categories.length]
       : (params.topic || 'General Practice');
@@ -85,38 +66,37 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         const num2 = 1;
         const totalNum = num1 + num2;
         const correct = `${totalNum}/${den}`;
-        const options = [correct, `${totalNum + 1}/${den}`, `${totalNum}/${den * 2}`, `${totalNum - 1}/${den}`];
-        // Shuffle options
-        options.sort(() => Math.random() - 0.5);
+        const options = [correct, `${totalNum + 1}/${den}`, `${totalNum}/${den * 2}`, `${totalNum - 1}/${den}`].sort(() => Math.random() - 0.5);
         result.push({
           subject: 'Mathematics',
           topic: activeTopic,
           difficulty: params.difficulty,
-          questionText: `What is ${num1}/${den} + ${num2}/${den} simplified?`,
+          educationLevel: edLevel,
+          questionText: `What is ${num1}/${den} + ${num2}/${den} written as a single fraction?`,
           options,
           correctAnswer: correct,
-          explanation: `Since denominators are identical (${den}), simply add numerators: ${num1} + ${num2} = ${totalNum}. Result is ${correct}.`,
+          explanation: `Since denominators are identical (${den}), add the numerators: ${num1} + ${num2} = ${totalNum}. Result is ${correct}.`,
           stepByStepSolution: `Step 1: Check denominators: both are ${den}.\nStep 2: Add numerators: ${num1} + ${num2} = ${totalNum}.\nStep 3: Result = ${correct}.`,
           sourceType: 'ai_generated',
           approved: false,
           createdAt: new Date().toISOString()
         });
-      } else if (activeTopic.toLowerCase().includes('percent') || activeTopic.toLowerCase().includes('money')) {
+      } else if (activeTopic.toLowerCase().includes('percent') || activeTopic.toLowerCase().includes('money') || activeTopic.toLowerCase().includes('financ')) {
         const pct = 10 * (1 + (i % 5));
         const base = 50 + i * 20;
         const val = (pct / 100) * base;
         const correct = `£${base - val}`;
-        const options = [correct, `£${base - val - 5}`, `£${base - val + 10}`, `£${val}`];
-        options.sort(() => Math.random() - 0.5);
+        const options = [correct, `£${base - val - 5}`, `£${base - val + 10}`, `£${val}`].sort(() => Math.random() - 0.5);
         result.push({
           subject: 'Mathematics',
           topic: activeTopic,
           difficulty: params.difficulty,
-          questionText: `A jacket priced at £${base} has a ${pct}% discount. What is the final price?`,
+          educationLevel: edLevel,
+          questionText: `An annual course fee priced at £${base} receives a ${pct}% reduction. What is the final payable amount?`,
           options,
           correctAnswer: correct,
-          explanation: `${pct}% of £${base} = £${val}. Original price (£${base}) minus discount (£${val}) gives £${base - val}.`,
-          stepByStepSolution: `Step 1: Calculate ${pct}% of ${base}: (${pct}/100) × ${base} = £${val}.\nStep 2: Subtract discount from £${base}: £${base} - £${val} = £${base - val}.`,
+          explanation: `${pct}% of £${base} = £${val}. Original fee (£${base}) minus reduction (£${val}) gives £${base - val}.`,
+          stepByStepSolution: `Step 1: Calculate ${pct}% of ${base}: (${pct}/100) × ${base} = £${val}.\nStep 2: Subtract from £${base}: £${base} - £${val} = £${base - val}.`,
           sourceType: 'ai_generated',
           approved: false,
           createdAt: new Date().toISOString()
@@ -131,6 +111,7 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
           subject: 'Mathematics',
           topic: activeTopic,
           difficulty: params.difficulty,
+          educationLevel: edLevel,
           questionText: `Solve for y: 3y + ${b} = ${sum}`,
           options,
           correctAnswer: correct,
@@ -154,6 +135,7 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         subject: 'English',
         topic: activeTopic,
         difficulty: params.difficulty,
+        educationLevel: edLevel,
         questionText: `Which option gives the most accurate meaning for the word "${selected.word}"?`,
         options: opts,
         correctAnswer: selected.syn,
@@ -164,8 +146,7 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         createdAt: new Date().toISOString()
       });
     } else {
-      // Verbal Reasoning
-      const startLetterCode = 65 + (i % 15); // A..O
+      const startLetterCode = 65 + (i % 15);
       const c1 = String.fromCharCode(startLetterCode);
       const c2 = String.fromCharCode(startLetterCode + 2);
       const c3 = String.fromCharCode(startLetterCode + 4);
@@ -180,7 +161,8 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         subject: 'Verbal Reasoning',
         topic: activeTopic,
         difficulty: params.difficulty,
-        questionText: `Find the next letter in the pattern: ${c1}, ${c2}, ${c3}, ${c4}, ( ? )`,
+        educationLevel: edLevel,
+        questionText: `Find the next letter in the logical pattern: ${c1}, ${c2}, ${c3}, ${c4}, ( ? )`,
         options: opts,
         correctAnswer: correct,
         explanation: `The pattern advances by skipping one letter (+2) each time. After ${c4}, +2 is ${correct}.`,
@@ -195,12 +177,12 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
   return result;
 }
 
-// PDF Extraction with OCR / text reasoning using Gemini multimodal or fallback parser
 export async function extractQuestionsFromPdf(params: {
   fileName: string;
   rawTextContent?: string;
   fileBase64?: string;
   mimeType?: string;
+  educationLevel?: string;
 }): Promise<Omit<Question, 'id'>[]> {
   try {
     const res = await fetch('/api/extract-pdf-questions', {
@@ -211,6 +193,7 @@ export async function extractQuestionsFromPdf(params: {
         fileBase64: params.fileBase64,
         mimeType: params.mimeType || 'application/pdf',
         rawText: params.rawTextContent || '',
+        educationLevel: params.educationLevel || 'All Levels',
       }),
     });
 
@@ -220,7 +203,8 @@ export async function extractQuestionsFromPdf(params: {
         return data.questions.map((item: any) => ({
           subject: (item.subject || 'Mathematics') as SubjectType,
           topic: item.topic || 'General Practice',
-          difficulty: 'Hard',
+          difficulty: (item.difficulty || 'Medium') as DifficultyLevel,
+          educationLevel: item.educationLevel || params.educationLevel || 'All Levels',
           questionText: item.questionText,
           options: item.options,
           correctAnswer: item.correctAnswer,
@@ -228,7 +212,7 @@ export async function extractQuestionsFromPdf(params: {
           stepByStepSolution: item.stepByStepSolution,
           sourceType: 'past_paper' as const,
           sourcePdfName: params.fileName,
-          approved: false, // Per prompt: Extracted questions must NEVER automatically be approved
+          approved: false,
           createdAt: new Date().toISOString(),
         }));
       }
@@ -237,11 +221,9 @@ export async function extractQuestionsFromPdf(params: {
     console.warn('Backend PDF extraction failed, using fallback parser:', e);
   }
 
-  // Regex and pattern parser for offline / simulated extraction
-  return parseTextToQuestions(params.rawTextContent || '', params.fileName);
+  return parseTextToQuestions(params.rawTextContent || '', params.fileName, params.educationLevel);
 }
 
-// Backward-compatible wrapper
 export async function extractQuestionsFromPdfText(
   pdfFileName: string,
   rawTextContent: string,
@@ -254,11 +236,11 @@ export async function extractQuestionsFromPdfText(
   });
 }
 
-function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id'>[] {
+function parseTextToQuestions(text: string, pdfName: string, educationLevel?: string): Omit<Question, 'id'>[] {
   const extracted: Omit<Question, 'id'>[] = [];
-  // Parse lines looking for numbered patterns: e.g. 1., Q1, 2)
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  
+  const edLevel = educationLevel || 'All Levels';
+
   let currentQ: Partial<Question> | null = null;
   let currentOpts: string[] = [];
 
@@ -268,13 +250,14 @@ function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id
       if (currentQ && currentQ.questionText && currentOpts.length >= 2) {
         extracted.push({
           subject: 'Mathematics',
-          topic: 'General 11+ Past Paper',
-          difficulty: 'Hard',
+          topic: 'Extracted Past Paper',
+          difficulty: 'Medium',
+          educationLevel: edLevel,
           questionText: currentQ.questionText,
-          options: currentOpts.length === 4 ? currentOpts : [...currentOpts, 'None of these'],
+          options: currentOpts.length === 4 ? currentOpts : [...currentOpts, 'None of these'].slice(0, 4),
           correctAnswer: currentOpts[0],
-          explanation: 'Extracted from 11+ past paper document.',
-          stepByStepSolution: 'Verify and check against the past paper mark scheme.',
+          explanation: 'Extracted from uploaded curriculum paper.',
+          stepByStepSolution: 'Verify against the official mark scheme.',
           sourceType: 'past_paper',
           sourcePdfName: pdfName,
           approved: false,
@@ -289,17 +272,17 @@ function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id
     }
   }
 
-  // Push final
   if (currentQ && currentQ.questionText && currentOpts.length >= 2) {
     extracted.push({
       subject: 'Mathematics',
-      topic: 'General 11+ Past Paper',
-      difficulty: 'Hard',
+      topic: 'Extracted Past Paper',
+      difficulty: 'Medium',
+      educationLevel: edLevel,
       questionText: currentQ.questionText,
-      options: currentOpts.length === 4 ? currentOpts : [...currentOpts, 'None of these'],
+      options: currentOpts.length === 4 ? currentOpts : [...currentOpts, 'None of these'].slice(0, 4),
       correctAnswer: currentOpts[0],
-      explanation: 'Extracted from 11+ past paper document.',
-      stepByStepSolution: 'Verify and check against the past paper mark scheme.',
+      explanation: 'Extracted from uploaded curriculum paper.',
+      stepByStepSolution: 'Verify against the official mark scheme.',
       sourceType: 'past_paper',
       sourcePdfName: pdfName,
       approved: false,
@@ -307,18 +290,18 @@ function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id
     });
   }
 
-  // If text was too unstructured, generate 3 sample extracted past questions
   if (extracted.length === 0) {
     extracted.push(
       {
         subject: 'Mathematics',
-        topic: 'Decimals & Money',
-        difficulty: 'Hard',
-        questionText: 'A pack of 6 pens costs £4.20. How much do 9 pens cost?',
-        options: ['£5.40', '£6.30', '£6.00', '£7.20'],
-        correctAnswer: '£6.30',
-        explanation: 'Each pen costs £4.20 ÷ 6 = £0.70. 9 pens cost 9 × £0.70 = £6.30.',
-        stepByStepSolution: 'Cost per pen: £4.20 ÷ 6 = £0.70.\nCost for 9 pens: 9 × £0.70 = £6.30.',
+        topic: 'Decimals & Quantitative Reasoning',
+        difficulty: 'Medium',
+        educationLevel: edLevel,
+        questionText: 'A bundle of 6 study guides costs £25.20. How much do 9 study guides cost at the same rate?',
+        options: ['£37.80', '£36.40', '£33.60', '£39.00'],
+        correctAnswer: '£37.80',
+        explanation: 'Each guide costs £25.20 ÷ 6 = £4.20. 9 guides cost 9 × £4.20 = £37.80.',
+        stepByStepSolution: 'Unit price: £25.20 ÷ 6 = £4.20.\nTotal for 9: 9 × £4.20 = £37.80.',
         sourceType: 'past_paper',
         sourcePdfName: pdfName,
         approved: false,
@@ -326,13 +309,14 @@ function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id
       },
       {
         subject: 'English',
-        topic: 'Vocabulary',
-        difficulty: 'Hard',
-        questionText: 'Choose the word that best fits the blank: "Despite the tempestuous weather, the captain remained ______ at the helm."',
-        options: ['unflappable', 'erratic', 'reckless', 'hysterical'],
-        correctAnswer: 'unflappable',
-        explanation: '"Unflappable" means having or showing calmness in a crisis.',
-        stepByStepSolution: 'The context "Despite the tempestuous weather" contrasts stormy conditions with a calm, composed leader ("unflappable").',
+        topic: 'Contextual Vocabulary',
+        difficulty: 'Medium',
+        educationLevel: edLevel,
+        questionText: 'Choose the word that best fits the blank: "Despite the unforeseen disruptions, the team leader remained ______ throughout the presentation."',
+        options: ['composed', 'erratic', 'negligent', 'despondent'],
+        correctAnswer: 'composed',
+        explanation: '"Composed" means having one’s feelings and expression under control; calm.',
+        stepByStepSolution: 'The phrase "Despite the unforeseen disruptions" sets up contrast with calm confidence ("composed").',
         sourceType: 'past_paper',
         sourcePdfName: pdfName,
         approved: false,
@@ -340,13 +324,14 @@ function parseTextToQuestions(text: string, pdfName: string): Omit<Question, 'id
       },
       {
         subject: 'Verbal Reasoning',
-        topic: 'Codes',
-        difficulty: 'Hard',
-        questionText: 'If CAT = 3-1-20, what is FOX?',
+        topic: 'Symbolic Patterns',
+        difficulty: 'Medium',
+        educationLevel: edLevel,
+        questionText: 'Using alphabetical position coding where A=1 and Z=26, if CAT = 3-1-20, what is FOX?',
         options: ['6-15-24', '6-14-23', '5-15-24', '6-16-25'],
         correctAnswer: '6-15-24',
-        explanation: 'F is the 6th letter, O is the 15th letter, X is the 24th letter: 6-15-24.',
-        stepByStepSolution: 'F = 6, O = 15, X = 24. Standard alphabetical substitution.',
+        explanation: 'F is the 6th letter, O is the 15th letter, and X is the 24th letter: 6-15-24.',
+        stepByStepSolution: 'F = 6, O = 15, X = 24. Direct alphabetical indexing.',
         sourceType: 'past_paper',
         sourcePdfName: pdfName,
         approved: false,

@@ -5,6 +5,7 @@ export interface CurriculumCategory {
   name: string;
   description: string;
   examFocus: string;
+  levelScope?: string;
   badgeColor?: string;
 }
 
@@ -12,195 +13,195 @@ export const UK_CURRICULUM_CATEGORIES: Record<SubjectType, CurriculumCategory[]>
   Mathematics: [
     {
       id: 'math-num-pv',
-      name: 'Numbers & Place Value',
-      description: 'Rounding, negative numbers, ordering decimals, prime numbers, factors & multiples',
-      examFocus: 'Core KS2/11+ Foundation',
+      name: 'Numbers, Place Value & Arithmetic',
+      description: 'Rounding, negative numbers, prime factorisation, HCF/LCM, indices & standard form',
+      examFocus: 'Primary KS1–KS2 & KS3',
       badgeColor: 'blue'
     },
     {
       id: 'math-frac-dec-pct',
       name: 'Fractions, Decimals & Percentages',
-      description: 'Fraction arithmetic, mixed numbers, percentage increase/decrease & equivalence',
-      examFocus: 'High Frequency 11+ Topic',
+      description: 'Fraction operations, percentage change, compound interest & reverse percentages',
+      examFocus: 'All Ages & Functional Skills',
       badgeColor: 'indigo'
     },
     {
       id: 'math-ratio-prop',
-      name: 'Ratio & Proportion',
-      description: 'Sharing in given ratios, direct proportion, unitary method & recipe scaling',
-      examFocus: 'Grammar School Multi-Step',
+      name: 'Ratio, Proportion & Rates',
+      description: 'Sharing in ratios, direct/inverse proportion, scaling & compound units',
+      examFocus: 'KS2, KS3 & GCSE Core',
       badgeColor: 'emerald'
     },
     {
       id: 'math-alg-seq',
-      name: 'Algebra & Sequences',
-      description: 'Linear equations, nth term rules, function machines, unknowns & substitution',
-      examFocus: 'Advanced 11+ CEM/GL',
+      name: 'Algebra, Equations & Quadratics',
+      description: 'Linear & simultaneous equations, quadratics, nth term sequences & functions',
+      examFocus: 'KS3, GCSE Higher & A-Level',
       badgeColor: 'purple'
     },
     {
       id: 'math-geom-ang',
-      name: 'Angles & Shape Properties',
-      description: 'Angles on straight lines, parallel lines, triangles, quadrilaterals & polygons',
-      examFocus: 'Visual Reasoning & Geometry',
+      name: 'Geometry, Trigonometry & Circle Theorems',
+      description: 'Angle proofs, Pythagoras, sine/cosine rules, vectors & geometric transformations',
+      examFocus: 'KS2 to A-Level',
       badgeColor: 'amber'
     },
     {
       id: 'math-perim-area-vol',
-      name: 'Perimeter, Area & Volume',
-      description: 'Compound L-shapes, shaded regions, surface area & cuboid liquid volumes',
-      examFocus: 'High Frequency 11+ Topic',
+      name: 'Mensuration: Perimeter, Area & Volume',
+      description: 'Compound shapes, circles, cylinders, cones, spheres & surface area',
+      examFocus: 'Primary to GCSE',
       badgeColor: 'teal'
     },
     {
-      id: 'math-sdt',
-      name: 'Speed, Distance & Time',
-      description: 'Average speed formula, 12h/24h bus/train timetables & unit conversions',
-      examFocus: 'Word Problem Standard',
+      id: 'math-calculus-pure',
+      name: 'Calculus, Matrices & Pure Maths',
+      description: 'Differentiation, integration, differential equations, logarithms & matrices',
+      examFocus: 'A-Level & University Prep',
       badgeColor: 'rose'
     },
     {
       id: 'math-prob-stat',
-      name: 'Probability & Statistics',
-      description: 'Single-event probability, mean, median, mode, range, Venn & Carroll diagrams',
-      examFocus: 'Data Handling',
+      name: 'Probability, Statistics & Data Analysis',
+      description: 'Averages, Venn diagrams, conditional probability, normal & binomial distributions',
+      examFocus: 'GCSE, A-Level & Adult Data',
       badgeColor: 'cyan'
     },
     {
       id: 'math-money-meas',
-      name: 'Measurement & Currency',
-      description: 'Metric conversions (kg/g, km/m/cm, litres/ml) & multi-step UK currency problems',
-      examFocus: 'Real-World Word Problems',
+      name: 'Financial Maths & Workplace Numeracy',
+      description: 'Unit conversions, APR/interest, tax & discount calculations, data tables & charts',
+      examFocus: 'Adult L2 & Aptitude Tests',
       badgeColor: 'green'
     },
     {
       id: 'math-word-bodmas',
-      name: 'BODMAS & Logical Word Problems',
-      description: 'Order of operations, logical deduction, consecutive numbers & riddle arithmetic',
-      examFocus: 'Elite Grammar School Discriminator',
+      name: 'BODMAS & Applied Word Problems',
+      description: 'Order of operations, logical modelling & multi-step quantitative problem solving',
+      examFocus: 'Cross-Level Problem Solving',
       badgeColor: 'violet'
     }
   ],
   English: [
     {
       id: 'eng-comp-infer',
-      name: 'Reading Comprehension & Inference',
-      description: 'Deducing character motives, tone, atmosphere & evidence-backed inferences',
-      examFocus: 'Literary Fiction & Non-Fiction',
+      name: 'Reading Comprehension & Critical Inference',
+      description: 'Deducing author intent, tone, implicit arguments & evidence-backed synthesis',
+      examFocus: 'All Education Levels',
       badgeColor: 'blue'
     },
     {
       id: 'eng-syn-ant',
-      name: 'Advanced Synonyms & Antonyms',
-      description: 'Nuanced 11+ vocabulary, subtle shades of meaning & contextual opposites',
-      examFocus: 'Vocabulary Breadth',
+      name: 'Academic Vocabulary, Synonyms & Antonyms',
+      description: 'Tier-2 & Tier-3 academic lexicon, contextual meaning & precise register',
+      examFocus: 'Primary to University',
       badgeColor: 'indigo'
     },
     {
       id: 'eng-cloze-words',
-      name: 'Cloze Passages & Contextual Vocabulary',
-      description: 'Selecting exact semantic words that complete literary paragraph blanks',
-      examFocus: 'CEM Style Cloze Test',
+      name: 'Cloze Passages & Contextual Precision',
+      description: 'Selecting exact semantic words for literary, scientific & formal prose',
+      examFocus: 'Primary, EAL & Adult Literacy',
       badgeColor: 'emerald'
     },
     {
       id: 'eng-gramm-syntax',
       name: 'Grammar, Clauses & Syntax',
-      description: 'Subordinate clauses, relative pronouns, active vs passive voice & modal verbs',
-      examFocus: 'KS2 SPaG Standard',
+      description: 'Subordinate clauses, subjunctive mood, active/passive voice & sentence variety',
+      examFocus: 'KS2 GPS to Academic Writing',
       badgeColor: 'purple'
     },
     {
       id: 'eng-punct',
-      name: 'Punctuation & Sentence Mechanics',
-      description: 'Apostrophes (possession vs omission), semicolons, colons, dashes & speech marks',
-      examFocus: 'High Error Rate Topic',
+      name: 'Punctuation & Editing Mechanics',
+      description: 'Apostrophes, semicolons, colons, parenthetical dashes & formal proofreading',
+      examFocus: 'All Ages Writing Accuracy',
       badgeColor: 'rose'
     },
     {
       id: 'eng-spell-homo',
-      name: 'Spelling Patterns & Tricky Homophones',
-      description: 'Double consonants, silent letters, -cious/-tious, -ough, their/there/they\'re',
-      examFocus: 'Accurate Proofreading',
+      name: 'Spelling Morphology & Homophones',
+      description: 'Etymological roots, suffixes, tricky homophones & commonly confused words',
+      examFocus: 'Primary, Functional Skills & ESL',
       badgeColor: 'amber'
     },
     {
       id: 'eng-lit-devices',
-      name: 'Literary Devices & Figurative Language',
-      description: 'Metaphors, similes, personification, alliteration, hyperbole & onomatopoeia',
-      examFocus: 'Critical Analysis',
+      name: 'Rhetoric, Poetry & Literary Analysis',
+      description: 'Figurative devices, Shakespeare, persuasive rhetoric & structural analysis',
+      examFocus: 'KS3, GCSE & A-Level Lit',
       badgeColor: 'teal'
     },
     {
       id: 'eng-seq-cohere',
-      name: 'Sentence Ordering & Paragraph Cohesion',
-      description: 'Rearranging jumbled sentences into a logical, chronologically coherent passage',
-      examFocus: 'Structural Awareness',
+      name: 'Essay Cohesion, Academic & Workplace Writing',
+      description: 'Paragraph transitions, executive summaries, formal argumentation & structure',
+      examFocus: 'GCSE, Higher Ed & Professional',
       badgeColor: 'cyan'
     }
   ],
   'Verbal Reasoning': [
     {
       id: 'vr-ciphers-codes',
-      name: 'Letter Ciphers & Secret Codes',
-      description: 'Alphabet jumps (+/- shift), reverse alphabet pairing, word-to-number codes',
-      examFocus: 'GL Assessment Core',
+      name: 'Letter Ciphers & Pattern Coding',
+      description: 'Alphabet shifts, positional codes & symbolic encoding logic',
+      examFocus: 'Primary & Cognitive Logic',
       badgeColor: 'blue'
     },
     {
       id: 'vr-analog-relat',
-      name: 'Word Analogies & Conceptual Pairs',
-      description: 'A is to B as C is to ( ? ); synonym/antonym and tool-to-action relationships',
-      examFocus: 'Standard 11+ VR Question Type',
+      name: 'Word Analogies & Conceptual Links',
+      description: 'Semantic, functional, and proportional conceptual analogies',
+      examFocus: 'Primary to Aptitude Exams',
       badgeColor: 'indigo'
     },
     {
-      id: 'vr-hidden-words',
-      name: 'Hidden Words in Sentences',
-      description: 'Spotting 4-letter real English words concealed across word boundaries',
-      examFocus: 'Scanning & Pattern Recognition',
+      id: 'vr-deductive-logic',
+      name: 'Deductive Logic, Syllogisms & Truth Evaluation',
+      description: 'Contrapositives, True/False/Cannot Say passages & formal argument validity',
+      examFocus: 'A-Level, UCAT, LNAT & Graduate',
       badgeColor: 'emerald'
     },
     {
       id: 'vr-compound-words',
-      name: 'Compound Words',
-      description: 'Selecting one word from Set A and one from Set B to form a valid compound word',
-      examFocus: 'Morphological Synthesis',
+      name: 'Morphology & Compound Word Synthesis',
+      description: 'Combining root morphemes and word pairs into valid English compounds',
+      examFocus: 'Primary & Literacy Foundations',
       badgeColor: 'purple'
     },
     {
       id: 'vr-move-letter',
-      name: 'Move a Letter',
-      description: 'Moving one letter from word 1 to word 2 so that both form valid new words',
-      examFocus: 'Anagram & Spelling Agility',
+      name: 'Word Transformation & Spelling Agility',
+      description: 'Anagrams, hidden boundary words, and bridge-letter deduction',
+      examFocus: 'Cognitive Fluency',
       badgeColor: 'rose'
     },
     {
       id: 'vr-odd-one-out',
-      name: 'Odd One Out / Semantic Classification',
-      description: 'Identifying the single word that does not share the category or linguistic rule',
-      examFocus: 'Classification & Logic',
+      name: 'Semantic Classification & Categorisation',
+      description: 'Identifying shared categories, outliers, and conceptual rules',
+      examFocus: 'Primary & Analytical Reasoning',
       badgeColor: 'amber'
     },
     {
       id: 'vr-letter-seq',
-      name: 'Letter Sequences & Alphabet Series',
-      description: 'Predicting the next letter pair or triplet based on arithmetic alphabet positions',
-      examFocus: 'Pattern Deduction',
+      name: 'Abstract & Symbolic Sequences',
+      description: 'Predicting next steps across multi-rule letter and symbol series',
+      examFocus: 'All-Ages Aptitude Logic',
       badgeColor: 'teal'
     },
     {
-      id: 'vr-comp-two-words',
-      name: 'Complete Two Words (Bridge Letters)',
-      description: 'Finding letters that complete the end of word 1 and begin word 2',
-      examFocus: 'Vocabulary & Spelling Intersection',
+      id: 'vr-critical-reading',
+      name: 'Critical Reasoning & Assumption Analysis',
+      description: 'Identifying hidden assumptions, strengthening/weakening evidence in arguments',
+      examFocus: 'University, GMAT & Career Prep',
       badgeColor: 'cyan'
     },
     {
       id: 'vr-num-reasoning',
-      name: 'Number Codes & Operations in Brackets',
-      description: 'Discovering the mathematical relationship in outer pairs to solve the middle bracket',
-      examFocus: 'Numerical-Verbal Hybrid',
+      name: 'Numerical-Verbal Hybrid & Number Operations',
+      description: 'Discovering arithmetic relationships in structured sets and sequences',
+      examFocus: 'Entrance & Psychometric Tests',
       badgeColor: 'violet'
     }
   ]

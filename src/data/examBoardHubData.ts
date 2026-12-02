@@ -1,8 +1,9 @@
 export interface ExamSpecification {
   code: string;
   title: string;
-  board: 'AQA' | 'Edexcel' | 'OCR' | 'GL / CEM';
+  board: 'AQA' | 'Edexcel' | 'OCR' | 'GL / CEM / STA' | 'Higher Ed & Career';
   level: string;
+  diagnosticTarget: 'Primary' | 'KS3' | 'GCSE' | 'AQA' | 'A-Level' | 'Higher-Adult';
   assessmentStructure: string;
   keyTopics: string[];
 }
@@ -29,119 +30,160 @@ export interface RevisionChecklistCategory {
 
 export const EXAM_SPECIFICATIONS: ExamSpecification[] = [
   {
-    code: 'AQA 8300',
-    title: 'GCSE Mathematics (Higher & Foundation)',
-    board: 'AQA',
-    level: 'GCSE (Years 10–11)',
-    assessmentStructure: '3 Written Papers (Paper 1: Non-Calculator, Papers 2 & 3: Calculator) • 1h 30m each • 80 marks per paper',
-    keyTopics: ['Number & Surds', 'Algebra & Quadratics', 'Ratio & Proportion', 'Geometry & Circle Theorems', 'Probability & Statistics']
+    code: 'KS1 & KS2 / 11+',
+    title: 'Primary Foundation, SATs & Entrance',
+    board: 'GL / CEM / STA',
+    level: 'Primary (Ages 4–11)',
+    diagnosticTarget: 'Primary',
+    assessmentStructure: 'Core numeracy, reading comprehension, GPS & reasoning modules (15-Q quick drills or full 50-Q papers)',
+    keyTopics: ['Place Value & Arithmetic', 'Fractions & Decimals', 'Reading Comprehension & Grammar', 'Verbal Ciphers & Logic']
   },
   {
-    code: 'Edexcel 1MA1',
-    title: 'Pearson Edexcel GCSE Mathematics (9–1)',
-    board: 'Edexcel',
-    level: 'GCSE (Years 10–11)',
-    assessmentStructure: 'Paper 1 (Non-Calculator, 1h 30m) + Papers 2 & 3 (Calculator, 1h 30m each) • Graded 9–1',
-    keyTopics: ['Algebraic Fractions', 'Trigonometric Sine/Cosine Rules', 'Vectors & Geometric Proofs', 'Compound Growth', 'Conditional Probability']
+    code: 'KS3 Framework',
+    title: 'Secondary Key Stage 3 Mastery',
+    board: 'AQA',
+    level: 'Key Stage 3 (Ages 11–14)',
+    diagnosticTarget: 'KS3',
+    assessmentStructure: 'Transition mastery across Years 7–9 bridging arithmetic to algebraic proof & literary criticism',
+    keyTopics: ['Linear Equations', 'Pythagoras & Parallel Angles', 'Venn Probability', 'Shakespeare & Rhetoric']
+  },
+  {
+    code: 'AQA 8300 & Edexcel 1MA1',
+    title: 'GCSE Mathematics (Foundation & Higher)',
+    board: 'AQA',
+    level: 'GCSE (Ages 14–16)',
+    diagnosticTarget: 'GCSE',
+    assessmentStructure: '3 Written Papers (Paper 1: Non-Calculator, Papers 2 & 3: Calculator) • 1h 30m each • Graded 9–1',
+    keyTopics: ['Quadratics & Algebraic Fractions', 'Trigonometry & Circle Theorems', 'Surds & Indices', 'Conditional Probability']
   },
   {
     code: 'AQA 8700 & 8702',
-    title: 'GCSE English Language & English Literature',
+    title: 'GCSE English Language & Literature',
     board: 'AQA',
-    level: 'GCSE (Years 10–11)',
-    assessmentStructure: 'Language: Paper 1 (Fiction & Creative Writing), Paper 2 (Non-Fiction & Viewpoints) • Literature: Shakespeare, 19th-C Novel, Poetry',
-    keyTopics: ['Explorations in Creative Reading', 'Writers’ Viewpoints & Persuasive Writing', 'Shakespearean Tragedy Analysis', 'AQA Power & Conflict Poetry Anthology']
-  },
-  {
-    code: 'AQA 8464',
-    title: 'GCSE Combined Science: Trilogy',
-    board: 'AQA',
-    level: 'GCSE (Years 10–11)',
-    assessmentStructure: '6 Papers (2 Biology, 2 Chemistry, 2 Physics) • 1h 15m each • Double GCSE Award (e.g., 9-9 to 1-1)',
-    keyTopics: ['Bioenergetics & Genetics', 'Quantitative Chemistry & Periodic Trends', 'Forces, Energy & Radioactivity', '16 Required Practical Experiments']
+    level: 'GCSE (Ages 14–16)',
+    diagnosticTarget: 'GCSE',
+    assessmentStructure: 'Language Paper 1 & 2 (Fiction & Non-Fiction) + Literature (Shakespeare, 19th-C Novel, Poetry)',
+    keyTopics: ['Critical Evaluation', 'Persuasive & Transactional Writing', 'Shakespearean Tragedy', 'Comparative Poetry Analysis']
   },
   {
     code: 'AQA 7357 / Edexcel 9MA0',
-    title: 'GCE A-Level Mathematics',
-    board: 'AQA',
-    level: 'Sixth Form (Years 12–13)',
-    assessmentStructure: '3 Terminal 2-Hour Papers (Paper 1 & 2: Pure Mathematics, Paper 3: Mechanics & Statistics) • Graded A* to E',
-    keyTopics: ['Calculus (Differentiation & Integration)', 'Parametric Equations', '3D Coordinate Vectors', 'Newtonian Kinematics', 'Normal & Binomial Hypothesis Testing']
+    title: 'GCE AS & A-Level Mathematics',
+    board: 'Edexcel',
+    level: 'Sixth Form (Ages 16–18)',
+    diagnosticTarget: 'A-Level',
+    assessmentStructure: 'Pure Mathematics Papers 1 & 2 + Mechanics & Statistics Paper 3 • Graded A* to E',
+    keyTopics: ['Differentiation & Integration', 'Differential Equations', 'Kinematics & Friction', 'Normal Hypothesis Testing']
   },
   {
-    code: 'GL Assessment & CEM',
-    title: '11+ Selective Grammar School Entrance',
-    board: 'GL / CEM',
-    level: 'Primary (Years 5–6)',
-    assessmentStructure: 'Standardised multiple-choice testing in Mathematics, English Comprehension, and Verbal/Non-Verbal Reasoning',
-    keyTopics: ['Mental Fluency & Word Problems', 'Advanced Vocabulary & Punctuation', 'Letter & Code Ciphers', 'Spatial 2D/3D Rotations', 'Time & Distance']
+    code: 'HE / L2 / Aptitude',
+    title: 'University Admissions, Functional Skills & Adult Aptitude',
+    board: 'Higher Ed & Career',
+    level: 'Ages 18+ (University & Adult)',
+    diagnosticTarget: 'Higher-Adult',
+    assessmentStructure: 'Timed numerical, verbal critical thinking & Functional Skills Level 2 assessments for degrees & careers',
+    keyTopics: ['Data Tables & Financial Growth', 'Syllogisms & Critical Reasoning', 'UCAT / MAT / GMAT Quantitative', 'Workplace Literacy L2']
   }
 ];
 
 export const EXAM_TIMELINE: TimelineMilestone[] = [
   {
-    period: 'Year 5 Summer & Year 6 September',
-    stage: 'Primary / 11+',
-    title: '11+ Grammar School Entrance Examinations',
-    description: 'Candidates sit GL Assessment or CEM entrance examinations for grammar schools across Kent, Essex, Bexley, Buckinghamshire, Trafford, and Birmingham.',
-    importance: 'critical'
+    period: 'Ages 4–11 (Reception – Year 6)',
+    stage: 'Early Years & Primary',
+    title: 'Phonics, Multiplication Tables, KS2 SATs & Optional Entrance',
+    description: 'Learners establish lifelong literacy and arithmetic fluency through Phonics (Y1), MTC (Y4), statutory KS2 SATs (Y6), and optional 11+ selective school tests.',
+    importance: 'milestone'
   },
   {
-    period: 'Year 9 Spring Term (Jan – March)',
+    period: 'Ages 11–14 (Years 7–9)',
     stage: 'Key Stage 3',
-    title: 'GCSE Options Selection & Pathway Banding',
-    description: 'Students select their 8 to 10 GCSE subjects across English, Maths, Sciences, Humanities (History/Geography), and Modern Foreign Languages (EBacc).',
-    importance: 'milestone'
-  },
-  {
-    period: 'Year 10 Summer Term (June – July)',
-    stage: 'GCSE / KS4',
-    title: 'Year 10 Benchmark Summer Examinations',
-    description: 'Formal internal examinations under JCQ hall conditions to evaluate syllabus retention across the first year of GCSE content.',
+    title: 'Secondary Transition & GCSE Options Selection',
+    description: 'Students develop formal algebra, analytical writing, and scientific enquiry before choosing 8–10 GCSE subjects in Year 9.',
     importance: 'info'
   },
   {
-    period: 'Year 11 Autumn/Winter (Nov – Dec)',
-    stage: 'GCSE / KS4',
-    title: 'Official Invigilated GCSE Mock Examinations',
-    description: 'Crucial formal mocks used by secondary schools to set final tier entries (Higher vs. Foundation) and Sixth Form conditional acceptance offers.',
+    period: 'Ages 14–16 (Years 10–11)',
+    stage: 'GCSE / High School',
+    title: 'Formal Mocks & Terminal GCSE / IGCSE Examinations',
+    description: 'Autumn/Winter mocks establish Higher or Foundation tier entries ahead of May/June JCQ terminal written papers graded 9–1.',
     importance: 'critical'
   },
   {
-    period: 'Year 11 Summer (May – June)',
-    stage: 'GCSE / KS4',
-    title: 'JCQ National Terminal GCSE Written Papers',
-    description: 'National examinations administered across England & Wales by AQA, Edexcel, and OCR. Strict invigilation guidelines under JCQ regulations.',
+    period: 'Ages 16–18 (Years 12–13)',
+    stage: 'Sixth Form / College',
+    title: 'AS-Levels, University Admissions & Full A-Levels',
+    description: 'Pupils sit AS checkpoints, UCAS early admissions tests (MAT, TMUA, UCAT, LNAT), and terminal GCE A-Levels (A*–E) or Level 3 diplomas.',
     importance: 'critical'
   },
   {
-    period: 'Year 11 Late August',
-    stage: 'GCSE / KS4',
-    title: 'National GCSE Results Day (Graded 9–1)',
-    description: 'Results released nationwide. Students confirm enrollment for Sixth Form, Grammar Sixth Forms, or Further Education colleges.',
+    period: 'Ages 18+ (University & Adult Learners)',
+    stage: 'Higher Ed & Lifelong Learning',
+    title: 'Degree Bridging, Functional Skills L2 & Career Aptitude',
+    description: 'Year-round flexible progression for university entrants, mature learners upgrading English/Maths qualifications, and professionals sitting numerical/verbal psychometric tests.',
     importance: 'milestone'
-  },
-  {
-    period: 'Year 12 (October – January)',
-    stage: 'Sixth Form / AS',
-    title: 'University Exploration & Early UCAS Admissions',
-    description: 'Researching Russell Group universities, Oxbridge Open Days, and drafting UCAS Personal Statements with predicted A-Level grades.',
-    importance: 'info'
-  },
-  {
-    period: 'Year 13 (May – June) & August',
-    stage: 'Sixth Form / A-Levels',
-    title: 'Terminal A-Level Exams & University Confirmation',
-    description: 'Pupils sit terminal A-Level Papers 1, 2, and 3. August Results Day confirms firm university places, Insurance choices, or UCAS Clearing.',
-    importance: 'critical'
   }
 ];
 
 export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
   {
+    id: 'primary-foundations',
+    stageTitle: 'Primary Foundations (KS1–KS2)',
+    stageBadge: 'Ages 4–11 • Maths, English & Logic',
+    topics: [
+      {
+        id: 'chk-pri-arith',
+        title: 'Place Value, Times Tables & Formal Written Operations',
+        board: 'Primary National Curriculum',
+        description: 'Rapid recall of 12×12 tables, column addition/subtraction, long multiplication and short division.'
+      },
+      {
+        id: 'chk-pri-frac',
+        title: 'Fractions, Decimals & Percentage Equivalence',
+        board: 'KS2 SATs & Entrance',
+        description: 'Simplifying fractions, adding with unlike denominators, converting percentages to decimals.'
+      },
+      {
+        id: 'chk-pri-gps',
+        title: 'Grammar, Punctuation & Reading Inference',
+        board: 'Primary Literacy',
+        description: 'Subordinate clauses, apostrophes, speech punctuation, and inferring character motives from texts.'
+      },
+      {
+        id: 'chk-pri-vr',
+        title: 'Verbal Ciphers, Word Analogies & Pattern Logic',
+        board: 'Reasoning Foundations',
+        description: 'Alphabet shift rules, hidden words, compound words, and number-letter sequences.'
+      }
+    ]
+  },
+  {
+    id: 'ks3-secondary',
+    stageTitle: 'Key Stage 3 Core Mastery (Years 7–9)',
+    stageBadge: 'Ages 11–14 • Secondary Foundation',
+    topics: [
+      {
+        id: 'chk-ks3-algebra',
+        title: 'Linear Equations, Expanding Brackets & Factorising',
+        board: 'AQA / Edexcel KS3',
+        description: 'Solving multi-step linear equations, forming algebraic expressions, and sequences (nth term).'
+      },
+      {
+        id: 'chk-ks3-ratio',
+        title: 'Direct & Inverse Proportion, Speed & Currency',
+        board: 'Secondary Banding',
+        description: 'Sharing in given ratios, comparing best buys, compound measures, and unit conversions.'
+      },
+      {
+        id: 'chk-ks3-rhetoric',
+        title: 'Shakespearean Drama, Rhetoric & Comparative Essays',
+        board: 'AQA KS3 English',
+        description: 'Soliloquy, tricolon, enjambment, and formal PEE/PEEL paragraph structuring.'
+      }
+    ]
+  },
+  {
     id: 'gcse-maths',
-    stageTitle: 'GCSE Mathematics (Higher Tier 9–1)',
-    stageBadge: 'AQA 8300 / Edexcel 1MA1',
+    stageTitle: 'GCSE Mathematics (Tiers 9–1)',
+    stageBadge: 'Ages 14–16 • AQA 8300 / Edexcel 1MA1',
     topics: [
       {
         id: 'chk-quad',
@@ -157,13 +199,13 @@ export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
       },
       {
         id: 'chk-trig',
-        title: 'Advanced Trigonometry (Sine Rule, Cosine Rule & Area = ½ab sin C)',
+        title: 'Trigonometry (SOHCAHTOA, Sine & Cosine Rules)',
         board: 'AQA & Edexcel',
-        description: 'Non-right angled triangles, 3D Pythagoras, and exact values of sin/cos/tan (0°, 30°, 45°, 60°, 90°).'
+        description: 'Right-angled & non-right-angled triangles, 3D Pythagoras, and exact trigonometric values.'
       },
       {
         id: 'chk-surds',
-        title: 'Surds, Indices & Rationalising the Denominator',
+        title: 'Surds, Indices & Rationalising Denominators',
         board: 'AQA & Edexcel',
         description: 'Simplifying radical expressions, fractional/negative indices, and multiplying conjugates.'
       },
@@ -171,88 +213,82 @@ export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
         id: 'chk-prob',
         title: 'Conditional Probability Trees & Venn Diagrams',
         board: 'AQA & Edexcel',
-        description: 'Without replacement problems, set notation (A ∩ B, A ∪ B, A\'), and expected frequencies.'
+        description: 'Without-replacement problems, set notation (A ∩ B, A ∪ B, A\'), and expected frequencies.'
       }
     ]
   },
   {
     id: 'gcse-english',
     stageTitle: 'GCSE English Language & Literature',
-    stageBadge: 'AQA 8700 / 8702',
+    stageBadge: 'Ages 14–16 • AQA 8700 / 8702',
     topics: [
       {
         id: 'chk-lang-p1',
-        title: 'Paper 1 Section A: Fiction Analysis (Implicit & Explicit Meaning, Structure & Evaluation)',
+        title: 'Paper 1 Section A: Fiction Analysis & Critical Evaluation',
         board: 'AQA 8700',
-        description: 'Mastering Question 2 (Language), Question 3 (Structure/Pacing), and Question 4 (Critical Evaluation).'
+        description: 'Mastering Language analysis, Structure/Pacing shifts, and Critical Evaluation.'
       },
       {
         id: 'chk-lang-p2',
-        title: 'Paper 2 Section B: Transactional & Persuasive Writing (Articles, Speeches, Letters)',
+        title: 'Paper 2 Section B: Transactional & Persuasive Writing',
         board: 'AQA 8700',
-        description: 'DARE-style rhetorical devices, sophisticated vocabulary, counter-arguments, and structural variety.'
+        description: 'Rhetorical devices, counter-arguments, tone control, and structural variety.'
       },
       {
         id: 'chk-lit-shakes',
-        title: 'Shakespearean Context & Character Trajectory (Macbeth / Romeo & Juliet)',
+        title: 'Shakespearean Context & Poetry Anthology Comparison',
         board: 'AQA 8702',
-        description: 'Jacobean audience context, hamartia, divine right of kings, and close language quotation analysis.'
-      },
-      {
-        id: 'chk-lit-poetry',
-        title: 'AQA Poetry Anthology Comparison (Power & Conflict)',
-        board: 'AQA 8702',
-        description: 'Cross-poem comparative essay structure, linking Ozymandias, London, Remains, Exposure, and Bayonet Charge.'
-      }
-    ]
-  },
-  {
-    id: 'ks3-secondary',
-    stageTitle: 'Key Stage 3 Secondary Core Mastery (Years 7–9)',
-    stageBadge: 'Secondary Foundation',
-    topics: [
-      {
-        id: 'chk-ks3-algebra',
-        title: 'Linear Equations, Expanding Brackets & Factorising Single Terms',
-        board: 'Secondary Banding',
-        description: 'Fluency in solving 2-step and multi-bracket linear equations, forming expressions from word problems.'
-      },
-      {
-        id: 'chk-ks3-ratio',
-        title: 'Direct & Inverse Proportion, Unitary Method & Currency Conversion',
-        board: 'Secondary Banding',
-        description: 'Sharing in given ratios, comparing best buys, scale drawing, and compound units.'
-      },
-      {
-        id: 'chk-ks3-science',
-        title: 'Cell Organisation, Atoms, Elements & Energy Transfers',
-        board: 'AQA KS3 Framework',
-        description: 'Plant vs animal cell organelles, particle model of matter, forces, and chemical word equations.'
+        description: 'Close quotation analysis and comparative thematic synthesis across set texts.'
       }
     ]
   },
   {
     id: 'alevel-pure',
-    stageTitle: 'A-Level Pure Mathematics (Years 12–13)',
-    stageBadge: 'AQA 7357 / Edexcel 9MA0',
+    stageTitle: 'A-Level Mathematics & Sixth Form',
+    stageBadge: 'Ages 16–18 • AQA 7357 / Edexcel 9MA0',
     topics: [
       {
         id: 'chk-diff',
-        title: 'Advanced Differentiation (Chain Rule, Product Rule, Quotient Rule & Implicit)',
+        title: 'Advanced Differentiation (Chain, Product, Quotient & Implicit)',
         board: 'AQA & Edexcel',
-        description: 'First and second derivatives, finding normals and tangents, stationary points, and optimization.'
+        description: 'First and second derivatives, tangents/normals, stationary points, and optimization.'
       },
       {
         id: 'chk-integ',
-        title: 'Integration Techniques (Integration by Parts, Substitution & Partial Fractions)',
+        title: 'Integration (By Parts, Substitution & Partial Fractions)',
         board: 'AQA & Edexcel',
-        description: 'Calculating areas under curves, solving first-order differential equations with separable variables.'
+        description: 'Areas under curves and solving separable first-order differential equations.'
       },
       {
         id: 'chk-vectors',
-        title: '3D Vector Geometry & Coordinate Space',
+        title: '3D Vectors, Kinematics & Statistical Hypothesis Testing',
         board: 'AQA & Edexcel',
-        description: 'Vector magnitude, dot product, collinear points, and geometric vector proofs in three dimensions.'
+        description: 'Dot product, projectile motion, friction equilibrium, binomial & normal distributions.'
+      }
+    ]
+  },
+  {
+    id: 'higher-adult',
+    stageTitle: 'University, Functional Skills & Adult Learning',
+    stageBadge: 'Ages 18+ • Quantitative, Critical & Career',
+    topics: [
+      {
+        id: 'chk-adult-fin',
+        title: 'Compound Growth, Percentages, Tax & Data Interpretation',
+        board: 'SHL / Functional Skills L2',
+        description: 'Interpreting financial charts, currency exchange, net percentage changes, and ratios.'
+      },
+      {
+        id: 'chk-adult-crit',
+        title: 'Critical Verbal Reasoning (True / False / Cannot Say & Fallacies)',
+        board: 'Graduate & Postgraduate',
+        description: 'Evaluating deductive validity without assuming external facts beyond the passage.'
+      },
+      {
+        id: 'chk-adult-acad',
+        title: 'University Quant Foundations (Calculus, Matrices & Probability)',
+        board: 'Higher Education Bridging',
+        description: 'Bayes theorem, matrix determinants, logarithms, and formal logic equivalence.'
       }
     ]
   }
@@ -260,43 +296,63 @@ export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
 
 export const LEVEL_TUTORING_OFFERS = [
   {
-    id: 'tutoring-primary-11plus',
-    stageName: 'Primary & 11+ Grammar School Entrance',
-    badge: 'Ages 5–11 • Key Stage 1 & 2',
-    headline: '11+ Grammar Entrance & SATs Coaching',
-    description: 'Expert 1-on-1 preparation for GL Assessment and CEM Grammar School Entrance tests, CSSE Essex, Kent Test, and Bexley selective examinations. Weekly diagnostic feedback for parents.',
-    whatsappQuery: 'Hello FUTURE STARS, I would like to inquire about 11+ Grammar School Entrance one-on-one tutorials for my child.',
-    actionLabel: 'Book 11+ Tutorial',
-    features: ['GL & CEM exam technique', 'Mental maths & VR ciphers', 'Weekly parent progress reports']
+    id: 'tutoring-primary',
+    stageName: 'Early Years & Primary (Reception – Year 6)',
+    badge: 'Ages 4–11 • EYFS, KS1 & KS2',
+    headline: 'Primary Foundations, KS2 SATs & Entrance Coaching',
+    description:
+      'Supportive 1-on-1 tuition covering phonics, multiplication fluency, reading comprehension, KS2 SATs, and optional 11+ grammar or independent school entrance exams.',
+    whatsappQuery:
+      'Hello FUTURE STARS, I would like to inquire about Primary / KS1–KS2 one-on-one tutorials.',
+    actionLabel: 'Book Primary Tutorial',
+    features: ['Tailored pace for ages 4–11', 'Core arithmetic & reading fluency', 'Regular parent progress updates']
   },
   {
     id: 'tutoring-ks3',
-    stageName: 'Key Stage 3 Secondary Transition (Years 7–9)',
+    stageName: 'Key Stage 3 Secondary (Years 7–9)',
     badge: 'Ages 11–14 • Key Stage 3',
     headline: 'Secondary Foundation & Top Set Placement',
-    description: 'Build robust academic confidence in secondary mathematics, analytical English, and laboratory sciences. Ensure your child secures placement in top academic sets ahead of Year 9 GCSE options.',
-    whatsappQuery: 'Hello FUTURE STARS, I would like to inquire about Key Stage 3 (Years 7-9) one-on-one tutorials for my child.',
+    description:
+      'Build academic confidence in secondary mathematics, analytical English, and scientific reasoning—preparing learners for top academic sets ahead of GCSE.',
+    whatsappQuery:
+      'Hello FUTURE STARS, I would like to inquire about Key Stage 3 (Years 7-9) one-on-one tutorials.',
     actionLabel: 'Book KS3 Tutorial',
-    features: ['Top secondary set acceleration', 'Formal algebra & proofs', 'Essay writing & text analysis']
+    features: ['Algebra & geometric proof', 'Analytical essays & rhetoric', 'Smooth Year 7–9 progression']
   },
   {
     id: 'tutoring-gcse',
-    stageName: 'GCSE & Key Stage 4 (Years 10–11)',
-    badge: 'Ages 14–16 • AQA & Edexcel',
-    headline: 'GCSE Target Grade 8/9 Specialist Tutoring',
-    description: 'Rigorous 1-on-1 coaching for AQA 8300 and Edexcel 1MA1 Mathematics, AQA 8700 English Language & Literature, and Combined/Separate Sciences. Master exam technique and mark schemes.',
-    whatsappQuery: 'Hello FUTURE STARS, I would like to inquire about GCSE (AQA/Edexcel) one-on-one tutorials for my child.',
+    stageName: 'GCSE & High School (Years 10–11)',
+    badge: 'Ages 14–16 • AQA, Edexcel & OCR',
+    headline: 'GCSE Target Grade 7/8/9 Specialist Tutoring',
+    description:
+      'Focused 1-on-1 coaching for AQA 8300 and Edexcel 1MA1 Mathematics, AQA 8700 English, IGCSEs, and exam mark-scheme technique across Foundation & Higher tiers.',
+    whatsappQuery:
+      'Hello FUTURE STARS, I would like to inquire about GCSE / High School one-on-one tutorials.',
     actionLabel: 'Book GCSE Tutorial',
-    features: ['AQA & Edexcel mark schemes', 'Targeting Grades 7, 8 & 9', 'Past paper timing & technique']
+    features: ['AQA & Edexcel mark schemes', 'Foundation & Higher tier mastery', 'Past paper timing & technique']
   },
   {
     id: 'tutoring-alevel',
     stageName: 'Sixth Form & A-Levels (Years 12–13)',
     badge: 'Ages 16–18 • GCE Advanced Level',
-    headline: 'A-Level & University Admissions (Oxbridge / Russell Group)',
-    description: 'High-level undergraduate-aligned tutorial coaching for AS & A-Level Pure Mathematics, Further Maths, Sciences, and university entrance tests including MAT, STEP, TMUA, and UCAT.',
-    whatsappQuery: 'Hello FUTURE STARS, I would like to inquire about A-Level and University Admissions tutorials.',
+    headline: 'A-Level & University Admissions Coaching',
+    description:
+      'Specialist coaching for AS & A-Level Pure Mathematics, Further Maths, English Literature, and university admissions exams (MAT, STEP, TMUA, UCAT, LNAT).',
+    whatsappQuery:
+      'Hello FUTURE STARS, I would like to inquire about A-Level and University Admissions tutorials.',
     actionLabel: 'Book A-Level Tutorial',
-    features: ['Calculus & mathematical proof', 'MAT / STEP / UCAT admissions coaching', 'UCAS personal statement review']
+    features: ['Calculus, Mechanics & Stats', 'MAT / STEP / UCAT prep', 'UCAS application support']
+  },
+  {
+    id: 'tutoring-higher-adult',
+    stageName: 'Higher Education & Adult Learning (18+)',
+    badge: 'Ages 18+ • University & Career',
+    headline: 'University Bridging, Functional Skills L2 & Aptitude Prep',
+    description:
+      'Flexible 1-on-1 coaching for undergraduate STEM maths, mature students returning to study, Functional Skills Level 2 English & Maths, and numerical/verbal psychometric tests.',
+    whatsappQuery:
+      'Hello FUTURE STARS, I would like to inquire about Adult Learning, University Bridging, or Aptitude Test tutoring.',
+    actionLabel: 'Book Adult / HE Tutorial',
+    features: ['Functional Skills L2 & GCSE resits', 'University maths & academic writing', 'SHL / Graduate / Civil Service tests']
   }
 ];

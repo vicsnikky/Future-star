@@ -1,3 +1,5 @@
+export type DiagnosticLevelKey = 'Primary' | 'KS3' | 'GCSE' | 'AQA' | 'A-Level' | 'Higher-Adult';
+
 export interface CurriculumStage {
   id: string;
   stageNumber: number;
@@ -29,6 +31,8 @@ export interface CurriculumStage {
     label: string;
     actionType: 'exam_mode' | 'modal';
     subject?: 'Mathematics' | 'English' | 'Verbal Reasoning' | 'Mixed';
+    diagnosticLevel: DiagnosticLevelKey;
+    examSetupLevel: string;
   };
 }
 
@@ -36,292 +40,451 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
   {
     id: 'primary-education',
     stageNumber: 1,
-    name: 'Primary Education (Years 1–6)',
-    ukStageName: 'Key Stage 1 & Key Stage 2',
-    ukYears: 'Years 1–6',
-    ageRange: '5 – 11 years',
-    examBoards: 'GL Assessment, CEM, Standards & Testing Agency (STA)',
+    name: 'Early Years & Primary Education',
+    ukStageName: 'EYFS, Key Stage 1 & Key Stage 2',
+    ukYears: 'Reception – Year 6',
+    ageRange: '4 – 11 years',
+    examBoards: 'Standards & Testing Agency (STA), GL Assessment, CEM, Independent Schools',
     benchmarkQualifications: {
-      primaryAward: 'National KS2 SATs & 11+ Selective Grammar School Entrance',
-      assessmentStandard: 'Department for Education (DfE) National Curriculum Standards'
+      primaryAward: 'Phonics Screening, KS1/KS2 SATs & Optional 11+ Selective Entrance',
+      assessmentStandard: 'DfE Early Years & Primary National Curriculum Framework'
     },
-    summary: 'Foundational primary curriculum covering core arithmetic, literary comprehension, grammar, punctuation, and cognitive reasoning abilities assessed through statutory KS2 SATs and competitive 11+ Grammar School Entrance examinations.',
+    summary:
+      'Builds lifelong academic confidence from early phonics and foundational number sense through Key Stage 2 SATs and optional 11+ Grammar or Independent School entrance assessments.',
     coreSubjects: [
       {
-        name: 'Mathematics (KS1 & KS2)',
-        topics: ['Mental Arithmetic & Fluency', 'Fractions, Decimals & Percentages', 'Ratio & Proportion', 'Early Algebraic Reasoning', 'Perimeter, Area & Angles', 'Multi-Step Word Problems'],
-        description: 'Rigorous numeracy emphasizing arithmetic fluency, geometric problem-solving, and non-calculator mental mathematical agility.'
+        name: 'Primary Mathematics (KS1 & KS2)',
+        topics: [
+          'Number Bonds & Place Value',
+          'Multiplication Fluency & Division',
+          'Fractions, Decimals & Percentages',
+          'Perimeter, Area & Angles',
+          'Measurement, Time & Money',
+          'Multi-Step Word Problems'
+        ],
+        description:
+          'Step-by-step numeracy starting with core arithmetic fluency and advancing to ratio, early algebra, and geometric problem-solving.'
       },
       {
-        name: 'English Language & Reading',
-        topics: ['Reading Comprehension & Inference', 'Grammar & Syntax (GPS)', 'Spelling Rules & Etymology', 'Punctuation (Colons, Semi-colons, Dashes)', 'Advanced Vocabulary in Context'],
-        description: 'Deep textual comprehension of classical and modern prose, rigorous grammatical analysis, and sophisticated punctuation mastery.'
+        name: 'Primary English & Literacy',
+        topics: [
+          'Phonics & Early Reading Comprehension',
+          'Inference & Vocabulary in Context',
+          'Grammar, Punctuation & Spelling (GPS)',
+          'Sentence Structure & Figurative Language',
+          'Creative & Factual Composition'
+        ],
+        description:
+          'Develops reading fluency, comprehension, grammatical accuracy, and expressive vocabulary across fiction and non-fiction texts.'
       },
       {
-        name: 'Verbal & Non-Verbal Reasoning',
-        topics: ['Letter & Number Ciphers', 'Analogy Pairs & Antonyms', 'Hidden Words & Compound Words', 'Spatial Rotations & 2D/3D Nets', 'Cube Nets & Matrices'],
-        description: 'Comprehensive cognitive and perceptual reasoning skills developed for GL Assessment and CEM grammar school entrance tests.'
+        name: 'Cognitive & Verbal Reasoning',
+        topics: [
+          'Pattern Recognition & Logic Sequences',
+          'Word Analogies, Synonyms & Antonyms',
+          'Alphabet & Number Ciphers',
+          'Hidden Words & Compound Words',
+          'Spatial & Perceptual Thinking'
+        ],
+        description:
+          'Strengthens analytical thinking, deduction, and lateral reasoning skills valuable across classroom learning and entrance exams.'
       }
     ],
     keyMilestones: [
-      'Year 1: National Phonics Screening Check',
-      'Year 2: End of Key Stage 1 Teacher Assessment Framework',
-      'Year 4: National Multiplication Tables Check (MTC - 25 questions in 6 seconds per question)',
-      'Year 6: National Key Stage 2 SATs (Reading, GPS, Mathematics Paper 1, 2, 3) and 11+ Grammar School Entrance Tests'
+      'Reception & Year 1: Early Learning Goals and National Phonics Screening Check',
+      'Year 2 & Year 4: End of KS1 Checkpoints and National Multiplication Tables Check (MTC)',
+      'Year 5: Foundation consolidation, creative literacy, and optional selective entrance prep',
+      'Year 6: National Key Stage 2 SATs (Reading, GPS, Arithmetic & Reasoning) and Secondary Transition'
     ],
-    assessmentFormat: '50 multiple-choice questions in 40 minutes per subject, or a full 150-question 11+ mock examination in 90 minutes with 5-minute paused subject breaks.',
+    assessmentFormat:
+      'Flexible quick quizzes (15 Qs in 15 mins), standard 50-question subject tests (40 mins), or full 150-question multi-subject mock assessments.',
     sampleQuestions: [
       {
-        subject: '11+ Mathematics (GL / CEM Standard)',
-        question: 'A train 120 metres long passes a signal post in 6 seconds. How long will it take the same train, travelling at the same constant speed, to completely cross a bridge 280 metres long?',
-        options: ['20 seconds', '18 seconds', '24 seconds', '14 seconds'],
-        correctAnswer: '20 seconds',
-        explanation: 'Speed = 120 m ÷ 6 s = 20 m/s. Total distance to clear the bridge = 280 m + 120 m = 400 m. Time required = 400 m ÷ 20 m/s = 20 seconds.'
+        subject: 'KS2 Mathematics (Reasoning & Number)',
+        question:
+          'A library receives 8 boxes of books. Each box holds 24 books. If 35 books are lent out immediately, how many books remain on the shelves?',
+        options: ['157 books', '192 books', '147 books', '165 books'],
+        correctAnswer: '157 books',
+        explanation: 'Total books received = 8 × 24 = 192. Subtract books lent out: 192 − 35 = 157 books.'
       },
       {
-        subject: '11+ English & Grammar',
-        question: 'Which sentence correctly employs the subjunctive mood according to formal British grammatical rules?',
+        subject: 'Primary English (Grammar & Mood)',
+        question:
+          'Which sentence correctly uses an apostrophe to show plural possession for the word "children"?',
         options: [
-          'If the headteacher were to inspect our work today, he would be exceedingly pleased.',
-          'If the headteacher was to inspect our work today, he would be exceedingly pleased.',
-          'If the headteacher is inspecting our work today, he would be exceedingly pleased.',
-          'If the headteacher will inspect our work today, he would be exceedingly pleased.'
+          "The children's reading corner was filled with colourful cushions.",
+          "The childrens' reading corner was filled with colourful cushions.",
+          'The childrens reading corner was filled with colourful cushions.',
+          "The child's reading corners was filled with colourful cushions."
         ],
-        correctAnswer: 'If the headteacher were to inspect our work today, he would be exceedingly pleased.',
-        explanation: 'In formal British English, hypothetical or counterfactual clauses take the subjunctive "were" even with a singular subject.'
+        correctAnswer: "The children's reading corner was filled with colourful cushions.",
+        explanation: '"Children" is already an irregular plural noun, so possession is formed by adding ’s: children’s.'
       },
       {
-        subject: '11+ Verbal Reasoning (GL Assessment Format)',
-        question: 'If the code for CRANE is FUDQH, what is the code for STAMP using the exact same cipher rule?',
+        subject: 'Verbal Reasoning (Ciphers)',
+        question: 'If the code for CRANE is FUDQH, what is the code for STAMP using the exact same shift rule?',
         options: ['VWDPS', 'VWDPP', 'UXDOR', 'VWDPR'],
         correctAnswer: 'VWDPS',
-        explanation: 'Each letter is shifted forward by 3 positions in the alphabet: S(+3)=V, T(+3)=W, A(+3)=D, M(+3)=P, P(+3)=S.'
+        explanation:
+          'Each letter advances by +3 in the alphabet: S(+3)=V, T(+3)=W, A(+3)=D, M(+3)=P, P(+3)=S.'
       }
     ],
     callToAction: {
-      label: 'Start 11+ / KS2 Practice Exams',
-      actionType: 'exam_mode',
-      subject: 'Mixed'
+      label: 'Start Primary Diagnostic Quiz',
+      actionType: 'modal',
+      subject: 'Mixed',
+      diagnosticLevel: 'Primary',
+      examSetupLevel: 'Early Years & Primary (Ages 4–11)'
     }
   },
   {
     id: 'junior-secondary',
     stageNumber: 2,
-    name: 'Secondary Education (Key Stage 3: Years 7–9)',
+    name: 'Secondary Foundation (Key Stage 3)',
     ukStageName: 'Secondary School (Key Stage 3)',
     ukYears: 'Years 7–9',
     ageRange: '11 – 14 years',
     examBoards: 'AQA, Pearson Edexcel, OCR (KS3 Curriculum Frameworks)',
     benchmarkQualifications: {
-      primaryAward: 'Key Stage 3 Progress Checkpoints & GCSE Foundation Preparation',
-      assessmentStandard: 'National Curriculum Secondary Progress 8 Benchmark'
+      primaryAward: 'Key Stage 3 Progress Checkpoints & GCSE Readiness',
+      assessmentStandard: 'National Secondary Curriculum & Progress Benchmarks'
     },
-    summary: 'Secondary education phase bridging primary arithmetic to formal mathematical proof, laboratory sciences, literary analysis, and structured essay writing in direct alignment with AQA, Edexcel, and OCR GCSE specifications.',
+    summary:
+      'Bridges primary fundamentals to formal algebraic proof, analytical literature, scientific reasoning, and critical argumentation ahead of GCSE study.',
     coreSubjects: [
       {
         name: 'KS3 Mathematics (AQA & Edexcel Aligned)',
-        topics: ['Linear Equations & Rearranging Formulae', 'Pythagoras’ Theorem & Trigonometric Ratios', 'Compound Probability & Venn Diagrams', 'Transformations & Vector Notation', 'Direct & Inverse Proportion'],
-        description: 'Transition to formal algebraic methods, geometric proofs, and rigorous statistical reasoning across Years 7 to 9.'
+        topics: [
+          'Linear Equations & Rearranging Formulae',
+          'Pythagoras’ Theorem & Coordinate Geometry',
+          'Compound Probability & Venn Diagrams',
+          'Transformations, Standard Form & Bounds',
+          'Direct & Inverse Proportion'
+        ],
+        description:
+          'Builds command of algebra, geometric reasoning, and quantitative analysis across Years 7 to 9.'
       },
       {
         name: 'KS3 English Language & Literature',
-        topics: ['Shakespearean Drama & Rhetoric', '19th Century Heritage Texts', 'Creative & Transactional Writing', 'Poetry Analysis & Comparative Essay Structure'],
-        description: 'In-depth textual interpretation, structural commentary, and persuasive writing techniques preparing pupils for GCSE English.'
+        topics: [
+          'Shakespearean Drama & Rhetoric',
+          '19th Century & Contemporary Literature',
+          'Persuasive & Transactional Writing',
+          'Poetry Structure & Comparative Analysis'
+        ],
+        description:
+          'Develops close textual analysis, structured literary argumentation, and persuasive writing fluency.'
       },
       {
-        name: 'KS3 Science (Biology, Chemistry, Physics)',
-        topics: ['Cell Biology & Genetics', 'The Periodic Table & Chemical Energetics', 'Forces, Energy Transfers & Particle Model', 'Scientific Enquiry & Lab Practical Skills'],
-        description: 'Foundational laboratory disciplines in biology, chemistry, and physics establishing the core knowledge required for GCSE Combined or Separate Sciences.'
+        name: 'Critical Reasoning & Scientific Enquiry',
+        topics: [
+          'Deductive & Syllogistic Logic',
+          'Data Interpretation & Experimental Variables',
+          'Numerical Problem Solving',
+          'Academic Vocabulary & Argument Evaluation'
+        ],
+        description:
+          'Sharpens scientific thinking, logical deduction, and quantitative literacy across disciplines.'
       }
     ],
     keyMilestones: [
-      'Year 7: Secondary baseline assessments, academic set banding, and transition adaptation',
-      'Year 8: Intermediate curriculum extension, STEM challenges, and analytical essays',
-      'Year 9: End of Key Stage 3 checkpoints and formal GCSE Options Selection (choosing 8–10 GCSE subjects across AQA, Edexcel, and OCR)'
+      'Year 7: Secondary baseline assessments and smooth transition into subject-specialist teaching',
+      'Year 8: Intermediate algebraic manipulation, rhetoric, and cross-curricular problem solving',
+      'Year 9: End-of-KS3 mastery checkpoints and GCSE subject options selection'
     ],
-    assessmentFormat: 'Standardised examination papers (1h to 1h 30m), end-of-year checkpoints, and topic mastery assessments.',
+    assessmentFormat:
+      'Targeted diagnostic quizzes (10–25 Qs), 50-question timed subject checkpoints, and full multi-discipline practice mocks.',
     sampleQuestions: [
       {
         subject: 'KS3 Mathematics (AQA Framework)',
-        question: 'Solve the algebraic equation: 5(2x - 3) = 3(x + 9).',
+        question: 'Solve the algebraic equation: 5(2x − 3) = 3(x + 9).',
         options: ['x = 6', 'x = 4', 'x = 8', 'x = 5'],
         correctAnswer: 'x = 6',
-        explanation: 'Expand brackets on both sides: 10x - 15 = 3x + 27. Subtract 3x: 7x - 15 = 27. Add 15: 7x = 42. Divide by 7: x = 6.'
+        explanation:
+          'Expand brackets: 10x − 15 = 3x + 27. Subtract 3x: 7x − 15 = 27. Add 15: 7x = 42. Divide by 7: x = 6.'
       },
       {
-        subject: 'KS3 Science (AQA / Edexcel Aligned)',
-        question: 'Which subatomic particles are situated in the nucleus of a standard atom?',
-        options: ['Protons and Neutrons', 'Electrons and Protons', 'Neutrons and Electrons', 'Electrons only'],
-        correctAnswer: 'Protons and Neutrons',
-        explanation: 'The nucleus consists of positively charged protons and uncharged neutrons; electrons orbit the nucleus in energy shells.'
+        subject: 'KS3 English (Rhetoric & Writing)',
+        question:
+          'In persuasive speech writing, what rhetorical device is demonstrated by "We must act with courage, with determination, and with unity"?',
+        options: ['Tricolon (Rule of Three)', 'Chiasmus', 'Oxymoron', 'Hyperbaton'],
+        correctAnswer: 'Tricolon (Rule of Three)',
+        explanation:
+          'A tricolon pairs three parallel words or phrases in succession to create rhythm and persuasive emphasis.'
       }
     ],
     callToAction: {
-      label: 'Explore KS3 Practice Modules',
-      actionType: 'exam_mode',
-      subject: 'Mathematics'
+      label: 'Take KS3 Diagnostic Quiz',
+      actionType: 'modal',
+      subject: 'Mathematics',
+      diagnosticLevel: 'KS3',
+      examSetupLevel: 'Secondary KS3 (Ages 11–14)'
     }
   },
   {
     id: 'senior-secondary-ks4',
     stageNumber: 3,
-    name: 'Secondary Education (Key Stage 4 / GCSE: Years 10–11)',
-    ukStageName: 'Secondary School (Key Stage 4)',
-    ukYears: 'Years 10–11',
+    name: 'GCSE & High School (Key Stage 4)',
+    ukStageName: 'Secondary School (Key Stage 4 / GCSE)',
+    ukYears: 'Years 10–11 (or Grades 9–10)',
     ageRange: '14 – 16 years',
-    examBoards: 'AQA, Pearson Edexcel, OCR, Eduqas',
+    examBoards: 'AQA, Pearson Edexcel, OCR, Cambridge IGCSE, Eduqas',
     benchmarkQualifications: {
-      primaryAward: 'GCSEs & IGCSEs (General Certificate of Secondary Education, Graded 9–1)',
-      assessmentStandard: 'Ofqual Regulated National Secondary Qualifications'
+      primaryAward: 'GCSEs & IGCSEs (Graded 9–1 • Foundation & Higher Tiers)',
+      assessmentStandard: 'Ofqual Regulated Secondary & International Qualifications'
     },
-    summary: 'The primary terminal secondary qualifications in England and Wales. Pupils study 8 to 10 GCSE subjects examined by major UK boards including AQA (8300 Maths, 8700 English), Pearson Edexcel (1MA1), and OCR, graded on the 9–1 scale where Grade 9 signifies exceptional top-percentile performance.',
+    summary:
+      'Complete preparation for terminal secondary qualifications across AQA (8300 Maths, 8700/8702 English), Pearson Edexcel (1MA1), OCR, and IGCSEs—covering both Foundation and Higher tiers.',
     coreSubjects: [
       {
         name: 'GCSE Mathematics (AQA 8300 / Edexcel 1MA1)',
-        topics: ['Quadratic Equations & Graphs', 'Trigonometry & Sine/Cosine Rules', 'Circle Theorems & Geometric Proof', 'Histograms & Cumulative Frequency', 'Surds, Indices & Algebraic Fractions'],
-        description: 'Advanced problem-solving across Paper 1 (Non-Calculator) and Papers 2 & 3 (Calculator), testing mathematical fluency and multi-step reasoning.'
+        topics: [
+          'Quadratic Equations & Algebraic Fractions',
+          'Trigonometry, Sine & Cosine Rules',
+          'Circle Theorems & Geometric Proof',
+          'Histograms & Cumulative Frequency',
+          'Surds, Indices & Bounds'
+        ],
+        description:
+          'Comprehensive non-calculator and calculator preparation with full worked mark-scheme steps.'
       },
       {
-        name: 'GCSE English Language & Literature (AQA 8700 / 8702)',
-        topics: ['Explorations in Creative Reading & Writing (Paper 1)', 'Writers’ Viewpoints & Perspectives (Paper 2)', 'Shakespeare & the 19th Century Novel', 'Modern Texts & AQA Poetry Anthology Comparison'],
-        description: 'Two independent GCSE awards evaluating critical literary evaluation, contextual social analysis, and transactional writing.'
+        name: 'GCSE English Language & Literature',
+        topics: [
+          'Fiction Analysis & Critical Evaluation (Paper 1)',
+          'Writers’ Viewpoints & Non-Fiction Synthesis (Paper 2)',
+          'Shakespeare, 19th-Century Prose & Modern Texts',
+          'Unseen & Anthology Poetry Comparison'
+        ],
+        description:
+          'Examines analytical reading, structural commentary, and high-impact transactional and creative writing.'
       },
       {
-        name: 'GCSE Sciences (AQA Trilogy / Separate Sciences)',
-        topics: ['Bioenergetics, Homeostasis & Genetics', 'Quantitative Chemistry, Bonding & Organic Reactions', 'Electromagnetism, Wave Mechanics & Nuclear Physics', 'Required Practical Experiments'],
-        description: 'Rigorous experimental methods, chemical calculations, and mathematical physics across Higher and Foundation tiers.'
+        name: 'Quantitative Reasoning & Exam Technique',
+        topics: [
+          'Multi-Step Applied Maths Problems',
+          'Conditional Probability Trees',
+          'Critical Evaluation & Precision',
+          'Time Management under JCQ Conditions'
+        ],
+        description:
+          'Builds speed, method-mark discipline, and confidence across unseen high-tariff exam questions.'
       }
     ],
     keyMilestones: [
-      'Year 10: In-depth syllabus completion and internal summer mock series',
-      'Year 11 (November/December): Formal Invigilated GCSE Mock Examinations',
-      'Year 11 (May/June): National terminal GCSE examinations administered by AQA, Edexcel, and OCR under strict JCQ regulations',
-      'Year 11 (August): National GCSE Results Day and Sixth Form / College Admissions Enrolment'
+      'Year 10: Core specification coverage and end-of-year mock series',
+      'Year 11 (Autumn): Formal invigilated mock exams determining Higher vs. Foundation tier entries',
+      'Year 11 (May–June): National terminal GCSE/IGCSE written papers',
+      'August: Results Day and transition to Sixth Form, College, or Apprenticeships'
     ],
-    assessmentFormat: 'Terminal written examination papers (1h 30m to 2h per paper), graded Grade 9 (highest) to Grade 1.',
+    assessmentFormat:
+      'Official AQA Nov 2025 Past Paper sets (1F–3H), modular topic mastery drills, and timed 50-question GCSE papers.',
     sampleQuestions: [
       {
-        subject: 'GCSE Mathematics (AQA 8300 / Edexcel 1MA1 Higher)',
+        subject: 'GCSE Mathematics (AQA 8300 / Edexcel Higher)',
         question: 'Solve by factorisation: 2x² + 7x + 3 = 0.',
         options: ['x = -1/2 or x = -3', 'x = 1/2 or x = 3', 'x = -2 or x = -3', 'x = 1/2 or x = -3'],
         correctAnswer: 'x = -1/2 or x = -3',
-        explanation: 'Factorise into two binomials: (2x + 1)(x + 3) = 0. Either 2x + 1 = 0 => x = -1/2, or x + 3 = 0 => x = -3.'
+        explanation:
+          'Factorise into (2x + 1)(x + 3) = 0. Setting each bracket to zero gives x = -1/2 or x = -3.'
       },
       {
         subject: 'GCSE English Literature (AQA 8702)',
-        question: 'What is the term for a recurring visual motif, symbol, or theme that deliberately appears throughout a literary text to reinforce central meaning?',
+        question:
+          'What is the literary term for a recurring image, symbol, or idea used throughout a text to reinforce central themes?',
         options: ['Motif', 'Soliloquy', 'Juxtaposition', 'Oxymoron'],
         correctAnswer: 'Motif',
-        explanation: 'A motif is an established recurring element, symbol, or concept that assists in developing the overarching themes of a text.'
+        explanation:
+          'A motif is an established recurring element or symbol that develops overarching themes in a literary work.'
       }
     ],
     callToAction: {
-      label: 'Explore GCSE / AQA Practice',
-      actionType: 'exam_mode',
-      subject: 'Mathematics'
+      label: 'Start GCSE / AQA Practice',
+      actionType: 'modal',
+      subject: 'Mathematics',
+      diagnosticLevel: 'GCSE',
+      examSetupLevel: 'GCSE & High School (Ages 14–16)'
     }
   },
   {
-    id: 'sixth-form-year12',
+    id: 'sixth-form-alevels',
     stageNumber: 4,
-    name: 'Further Education / Sixth Form (Year 12 / Lower Sixth)',
-    ukStageName: 'Further Education (Year 12 / Lower Sixth)',
-    ukYears: 'Year 12 (Lower Sixth)',
-    ageRange: '16 – 17 years',
-    examBoards: 'AQA, Pearson Edexcel, OCR (GCE Advanced Subsidiary)',
+    name: 'Sixth Form, College & A-Levels',
+    ukStageName: 'Further Education (AS & A-Levels / Level 3)',
+    ukYears: 'Years 12–13 (Grades 11–12)',
+    ageRange: '16 – 18 years',
+    examBoards: 'AQA, Pearson Edexcel, OCR, Cambridge International A-Level',
     benchmarkQualifications: {
-      primaryAward: 'AS-Levels (GCE Advanced Subsidiary), T-Levels & BTEC Nationals Level 3',
-      assessmentStandard: 'Level 3 National Qualification Framework (NQF)'
+      primaryAward: 'AS & Full GCE A-Levels (A*–E), T-Levels, BTEC Level 3 & IB Prep',
+      assessmentStandard: 'Level 3 Qualifications & UCAS / University Matriculation'
     },
-    summary: 'Post-16 specialized academic study where students narrow their academic focus to 3–4 rigorous subjects. Administered by major boards including AQA, Edexcel, and OCR, Year 12 establishes foundational A-Level theory, coursework, and UCAS predicted grades for university applications.',
+    summary:
+      'Post-16 specialist mastery across Pure & Applied A-Level Mathematics, Advanced English & Academic Writing, and university admissions exams (MAT, STEP, TMUA, UCAT, LNAT).',
     coreSubjects: [
       {
-        name: 'AS-Level Mathematics (AQA 7356 / Edexcel 8MA0)',
-        topics: ['Calculus (Differentiation & Integration from First Principles)', 'Binomial Expansion & Trigonometric Identities', '2D Vectors & Coordinate Geometry', 'Newtonian Kinematics & Mechanics', 'Statistical Hypothesis Testing & Large Data Set'],
-        description: 'Comprehensive pure mathematics integrated with applied mechanics and real-world statistical analysis.'
+        name: 'AS & A-Level Mathematics (AQA 7357 / Edexcel 9MA0)',
+        topics: [
+          'Calculus (Chain, Product, Quotient & Integration by Parts)',
+          'Differential Equations & Parametric Curves',
+          'Trigonometric Identities & R-Formula',
+          'Kinematics, Forces & Friction (Mechanics)',
+          'Normal & Binomial Hypothesis Testing (Statistics)'
+        ],
+        description:
+          'Rigorous Pure Mathematics combined with Mechanics and Statistical Modelling for top A/A* performance.'
       },
       {
-        name: 'AS Sciences & Economics (AQA / Edexcel)',
-        topics: ['Biological Molecules, Enzymes & Cell Membranes', 'Atomic Structure, Energetics & Organic Mechanisms', 'Circuit Electricity, Quantum Phenomena & Wave Optics', 'Macroeconomic Policy & Market Failure'],
-        description: 'Rigorous theoretical principles, quantitative modelling, and certified laboratory practical endorsements.'
+        name: 'Advanced English, Rhetoric & Critical Analysis',
+        topics: [
+          'Literary Theory & Historicist Criticism',
+          'Linguistic Semantics & Pragmatics',
+          'Extended Dissertation & Academic Synthesis',
+          'Critical Argument Deconstruction'
+        ],
+        description:
+          'Elevates essay construction, textual criticism, and linguistic analysis to university-ready standards.'
       },
       {
-        name: 'Advanced Humanities, History & Literature',
-        topics: ['Historical Source Historiography', 'Comparative Prose & Literary Criticism', 'Moral Philosophy & Applied Ethics', 'EPQ (Extended Project Qualification)'],
-        description: 'Independent research, extended analytical essay construction, and academic dissertation methodologies.'
+        name: 'University Admissions (MAT, STEP, TMUA, UCAT)',
+        topics: [
+          'Non-Routine Mathematical Proof',
+          'Syllogistic & Propositional Logic',
+          'Verbal Reasoning & Decision Making (UCAT)',
+          'Quantitative Data Interpretation'
+        ],
+        description:
+          'Dedicated preparation for Oxford, Cambridge, Russell Group, and international selective degree admissions.'
       }
     ],
     keyMilestones: [
-      'Autumn Term: Transition to Sixth Form seminar learning and independent study periods',
-      'Spring Term: University course research, Open Days, and preliminary UCAS profile creation',
-      'Summer Term: Lower Sixth internal examinations, AS-Level assessments, and official UCAS predicted grades assignment'
+      'Year 12: AS-Level foundations, internal summer mocks, and UCAS predicted grade setting',
+      'Year 13 (Oct–Nov): Early Admissions deadlines (Oxbridge, Medicine) & admissions tests (MAT/TMUA/UCAT)',
+      'Year 13 (Jan): Equal consideration national university application deadline',
+      'Year 13 (May–June & Aug): Terminal A-Level Papers & University Confirmation'
     ],
-    assessmentFormat: 'Rigorous written papers (1h 30m to 2h) demanding multi-stage mathematical derivations, formal proofs, and extended essay responses.',
-    sampleQuestions: [
-      {
-        subject: 'AS Mathematics (AQA 7356 / Edexcel)',
-        question: 'Differentiate f(x) = 3x⁴ - 5x² + 7x - 2 with respect to x.',
-        options: ['f\'(x) = 12x³ - 10x + 7', 'f\'(x) = 12x³ - 10x', 'f\'(x) = 7x³ - 10x + 7', 'f\'(x) = 12x⁴ - 10x² + 7'],
-        correctAnswer: 'f\'(x) = 12x³ - 10x + 7',
-        explanation: 'Applying the power rule d/dx[axⁿ] = a·n·xⁿ⁻¹ yields: d/dx(3x⁴) = 12x³, d/dx(-5x²) = -10x, d/dx(7x) = 7, d/dx(-2) = 0. Result: 12x³ - 10x + 7.'
-      }
-    ],
-    callToAction: {
-      label: 'Explore Year 12 / AS Pathways',
-      actionType: 'exam_mode',
-      subject: 'Mathematics'
-    }
-  },
-  {
-    id: 'sixth-form-year13',
-    stageNumber: 5,
-    name: 'Further Education / Sixth Form (Year 13 / Upper Sixth)',
-    ukStageName: 'Further Education (Year 13 / Upper Sixth)',
-    ukYears: 'Year 13 (Upper Sixth)',
-    ageRange: '17 – 18 years',
-    examBoards: 'AQA, Pearson Edexcel, OCR, Cambridge Assessment',
-    benchmarkQualifications: {
-      primaryAward: 'A-Levels (GCE Advanced Level, Graded A*–E) & BTEC Level 3 National Extended Diploma',
-      assessmentStandard: 'UCAS Tariff University Matriculation Standard'
-    },
-    summary: 'The pinnacle UK school qualification recognised by universities worldwide, including Oxford, Cambridge, and the Russell Group. Awarded by AQA, Edexcel, and OCR, full A-Levels evaluate deep theoretical command, independent academic research, and complex problem-solving.',
-    coreSubjects: [
-      {
-        name: 'Full A-Level Mathematics & Further Maths (AQA 7357 / Edexcel 9MA0)',
-        topics: ['Integration by Parts & Partial Fractions', 'Differential Equations & Parametric Equations', 'Complex Numbers, De Moivre’s Theorem & Matrices', 'Vectors in 3D Space & Dot Product', 'Continuous Probability Distributions (Normal & Poisson)'],
-        description: 'Comprehensive undergraduate-level mathematical reasoning, complex proofs, and applied physical and statistical modeling.'
-      },
-      {
-        name: 'Full A-Level Sciences (AQA Biology, Chemistry, Physics)',
-        topics: ['Biochemical Pathways, Respiration & Photosynthesis', 'Thermodynamics, Transition Metals & NMR Spectroscopy', 'Gravitational, Electric & Magnetic Fields', 'Nuclear Physics & Medical Applications', 'Full Practical Endorsement'],
-        description: 'Deep scientific synthesis, high-precision laboratory practicals, and mathematical physics.'
-      },
-      {
-        name: 'University Admissions & Competitive Entrance Examinations',
-        topics: ['UCAS Personal Statement Development', 'MAT (Mathematics Admissions Test - Oxford / Imperial)', 'STEP (Sixth Term Examination Paper - Cambridge)', 'TMUA & UCAT (Medicine & Dentistry Admissions)', 'Oxbridge Academic Interview Preparation'],
-        description: 'Specialised diagnostic preparation for competitive degree programmes in Medicine, STEM, Law, and Economics.'
-      }
-    ],
-    keyMilestones: [
-      '15 October: Oxbridge (Oxford & Cambridge), Medicine, Dentistry, and Veterinary UCAS Application Deadline',
-      'Late January: Standard UCAS Equal Consideration National University Application Deadline',
-      'May/June: Terminal GCE A-Level National Examinations across 3–4 subjects (Papers 1, 2, and 3)',
-      'Mid-August: National A-Level Results Day, UCAS Confirmation, and Clearing'
-    ],
-    assessmentFormat: 'Three comprehensive 2-hour terminal papers per subject graded A*, A, B, C, D, E. Tariff scores determine university offers.',
+    assessmentFormat:
+      'Multi-step derivation diagnostics, 50-question timed Sixth Form papers, and admissions reasoning simulations.',
     sampleQuestions: [
       {
         subject: 'A-Level Mathematics (AQA 7357 / Edexcel 9MA0)',
         question: 'Evaluate the definite integral ∫ from 0 to 1 of (2x · e^(x²)) dx.',
         options: ['e - 1', 'e + 1', '2e - 1', 'e² - 1'],
         correctAnswer: 'e - 1',
-        explanation: 'Using the substitution u = x², du = 2x dx. When x = 0, u = 0; when x = 1, u = 1. The integral transforms to ∫ from 0 to 1 of e^u du = [e^u] from 0 to 1 = e¹ - e⁰ = e - 1.'
+        explanation:
+          'Substitute u = x², du = 2x dx. Limits u = 0 to u = 1 give ∫ e^u du = [e^u]_0^1 = e - 1.'
+      },
+      {
+        subject: 'University Admissions Logic (MAT / UCAT)',
+        question:
+          'If statement P implies statement Q (P ⇒ Q), which statement is guaranteed to be logically equivalent?',
+        options: [
+          'The contrapositive: ¬Q ⇒ ¬P',
+          'The converse: Q ⇒ P',
+          'The inverse: ¬P ⇒ ¬Q',
+          'The conjunction: P ∧ Q'
+        ],
+        correctAnswer: 'The contrapositive: ¬Q ⇒ ¬P',
+        explanation:
+          'A conditional implication P ⇒ Q is always logically equivalent to its contrapositive ¬Q ⇒ ¬P.'
       }
     ],
     callToAction: {
-      label: 'Explore A-Level University Prep',
-      actionType: 'exam_mode',
-      subject: 'Mathematics'
+      label: 'Start A-Level Diagnostic',
+      actionType: 'modal',
+      subject: 'Mathematics',
+      diagnosticLevel: 'A-Level',
+      examSetupLevel: 'Sixth Form & A-Levels (Ages 16–18)'
+    }
+  },
+  {
+    id: 'higher-adult-education',
+    stageNumber: 5,
+    name: 'Higher Education, Career & Adult Learning',
+    ukStageName: 'University, Functional Skills & Lifelong Learning',
+    ukYears: 'Undergraduate, Postgraduate & Adult Learners',
+    ageRange: '18+ years (All Adult Ages)',
+    examBoards: 'University Foundation, Functional Skills L2, SHL / GMAT / GRE / Civil Service Fast Stream',
+    benchmarkQualifications: {
+      primaryAward: 'Degree Prep, Adult Numeracy & Literacy L2, Psychometric & Graduate Tests',
+      assessmentStandard: 'Higher Education & Professional Aptitude Benchmarks'
+    },
+    summary:
+      'Designed for university students, career switchers, adult learners returning to study, and job applicants preparing for numerical reasoning, verbal critical thinking, Functional Skills Level 2, or postgraduate aptitude tests.',
+    coreSubjects: [
+      {
+        name: 'Applied Quantitative & Financial Maths',
+        topics: [
+          'Compound Interest, APR & Financial Modelling',
+          'Statistical Distributions, Variance & Regression',
+          'Linear Algebra, Matrices & Calculus Foundations',
+          'Percentage Growth, Index Numbers & Data Tables',
+          'Functional Skills Level 2 Practical Numeracy'
+        ],
+        description:
+          'Practical university quantitative methods alongside workplace financial analysis and numerical aptitude testing.'
+      },
+      {
+        name: 'Academic Writing & Critical Verbal Analysis',
+        topics: [
+          'True / False / Cannot Say Passage Evaluation',
+          'Formal Academic Register, Precision & Grammar',
+          'Logical Fallacy Detection & Argument Strengthening',
+          'Policy, Business & Research Report Comprehension'
+        ],
+        description:
+          'Master graduate-level verbal reasoning, SHL-style passage analysis, and clear professional communication.'
+      },
+      {
+        name: 'Graduate & Workplace Aptitude Reasoning',
+        topics: [
+          'Deductive & Inductive Logic Puzzles',
+          'Decision Analysis & Critical Assumptions',
+          'Sequential & Algorithmic Pattern Analysis',
+          'Timed Assessment Centre Simulations'
+        ],
+        description:
+          'Preparation for GMAT/GRE quantitative/verbal sections, graduate schemes, teaching QTS numeracy/literacy, and career exams.'
+      }
+    ],
+    keyMilestones: [
+      'Diagnostic Baseline: Benchmark current numeracy, literacy, and reasoning fluency at any age',
+      'Skill Refresh & Bridging: Close gaps before university STEM courses or Access to HE diplomas',
+      'Certification & Career Prep: Functional Skills Level 2, Graduate Scheme & Civil Service timed mocks',
+      'Ongoing Mastery: Adaptive error review and timed speed drills for confident performance'
+    ],
+    assessmentFormat:
+      'Self-paced diagnostic drills, timed 40-minute single-subject tests, and 150-question comprehensive aptitude simulations.',
+    sampleQuestions: [
+      {
+        subject: 'Adult & Graduate Numerical Reasoning',
+        question:
+          'A company’s quarterly revenue grew by 20% in Q2 and then fell by 10% in Q3. What is the net percentage change across Q2 and Q3 combined?',
+        options: ['+8%', '+10%', '+12%', '+6%'],
+        correctAnswer: '+8%',
+        explanation:
+          'Multiply the growth factors: 1.20 × 0.90 = 1.08, which corresponds to an exact net increase of +8%.'
+      },
+      {
+        subject: 'Critical Verbal Reasoning (Graduate / Assessment Centre)',
+        question:
+          'Passage: "All employees in the Analytics Division completed data-ethics training this quarter. Some graduates work in the Analytics Division." Which conclusion MUST be true?',
+        options: [
+          'Some graduates completed data-ethics training this quarter.',
+          'All graduates work in the Analytics Division.',
+          'Only Analytics Division staff completed data-ethics training.',
+          'No graduates outside Analytics completed training.'
+        ],
+        correctAnswer: 'Some graduates completed data-ethics training this quarter.',
+        explanation:
+          'Since some graduates belong to the Analytics Division and everyone in that division completed training, those graduates necessarily completed it.'
+      }
+    ],
+    callToAction: {
+      label: 'Start University & Adult Quiz',
+      actionType: 'modal',
+      subject: 'Mathematics',
+      diagnosticLevel: 'Higher-Adult',
+      examSetupLevel: 'Higher Education & Adult Learning (Ages 18+)'
     }
   }
 ];

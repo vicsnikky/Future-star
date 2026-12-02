@@ -45,11 +45,9 @@ const BASE_WHATSAPP_URL = 'https://wa.me/2347062712735';
 
 export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
   onOpenDiagnostic,
-  onSelectStage,
 }) => {
-  // Tabs: 'aqa-modular' | 'specifications' | 'timeline' | 'checklists' | 'tutoring'
   const [activeTab, setActiveTab] = useState<'aqa-modular' | 'specifications' | 'timeline' | 'checklists' | 'tutoring'>('aqa-modular');
-  const [selectedSchoolLevel, setSelectedSchoolLevel] = useState<string>('gcse');
+  const [selectedSchoolLevel, setSelectedSchoolLevel] = useState<string>('primary-foundations');
   const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>('aqa-nov2025-1f');
   const [showWorkedSolutions, setShowWorkedSolutions] = useState<boolean>(true);
   const [showFormulaeSheet, setShowFormulaeSheet] = useState<boolean>(false);
@@ -96,13 +94,13 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-900 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider mb-3">
               <Award className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
-              UK Examination Board & School Level Hub
+              Curriculum, Exam Board & Adult Learning Hub
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              AQA, Edexcel & National Curriculum Centre
+              AQA, Edexcel, Primary SATs & University / Adult Centre
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Complete specifications, modular question banks ({totalAqaCount} AQA questions across {AQA_MODULAR_SETS.length} modules & November 2025 past papers), revision timelines, subject checklists, and level-specific 1-on-1 tutoring.
+              Specifications across every age group, modular question banks ({totalAqaCount} AQA questions across {AQA_MODULAR_SETS.length} modules & November 2025 past papers), lifelong progression timelines, topic checklists, and 1-on-1 tuition.
             </p>
           </div>
 
@@ -523,11 +521,16 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                         if (spec.code.includes('AQA 8300')) {
                           setActiveTab('aqa-modular');
                         } else {
-                          const target = spec.level.includes('GCSE')
-                            ? 'GCSE'
-                            : spec.level.includes('Sixth')
-                            ? 'A-Level'
-                            : 'KS3';
+                          const target: PracticeLevelType = spec.diagnosticTarget ||
+                            (spec.level.includes('Primary')
+                              ? 'Primary'
+                              : spec.level.includes('GCSE')
+                              ? 'GCSE'
+                              : spec.level.includes('Sixth')
+                              ? 'A-Level'
+                              : spec.level.includes('Adult') || spec.level.includes('Higher')
+                              ? 'Higher-Adult'
+                              : 'KS3');
                           onOpenDiagnostic(target);
                         }
                       }}
@@ -543,9 +546,9 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
             {/* Curriculum Level Navigator Fast Link */}
             <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="font-black text-lg">Looking for Primary to University Curriculum Ladders?</h4>
+                <h4 className="font-black text-lg">Looking for Primary through University & Adult Ladders?</h4>
                 <p className="text-xs sm:text-sm text-blue-200 mt-0.5">
-                  Explore full syllabus details across all 5 British key stages in our stage explorer.
+                  Explore full syllabus details across all 5 age stages in our lifelong stage explorer.
                 </p>
               </div>
               <button
@@ -695,10 +698,10 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
           <div className="space-y-6">
             <div className="text-center max-w-2xl mx-auto mb-6">
               <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100">
-                Stage-Specific One-on-One Tutoring
+                All-Ages 1-on-1 Specialist Tutoring
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Select your student’s current academic level to connect directly with a dedicated UK specialist tutor on WhatsApp.
+                Select your current stage—from Early Years & Primary through GCSE, A-Level, University, and Adult Learning—to connect directly with a specialist tutor on WhatsApp.
               </p>
             </div>
 

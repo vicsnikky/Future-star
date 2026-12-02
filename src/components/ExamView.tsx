@@ -37,8 +37,9 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showWarning, setShowWarning] = useState<string | null>(null);
 
-  const isMixedExam = exam.subject === 'Mixed' || exam.totalQuestions === 150;
-  const totalAllowedSeconds = exam.durationMinutes * 60; // 90 * 60 = 5400 for Mixed, 2400 for single subjects
+  const isMixedExam = exam.subject === 'Mixed' || exam.totalQuestions > 50;
+  const supportsSectionBreaks = isMixedExam && exam.totalQuestions === 150;
+  const totalAllowedSeconds = exam.durationMinutes * 60;
 
   // State-based exam countdown timer (freezes during breaks)
   const [timeRemaining, setTimeRemaining] = useState<number>(() => {
@@ -48,7 +49,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
     return totalAllowedSeconds;
   });
 
-  // Break state for 5-minute pauses between subjects in Mixed mode
+  // Break state for 5-minute pauses between subjects in 150-Q Mixed mode
   const [isBreakActive, setIsBreakActive] = useState(false);
   const [breakSubjectCompleted, setBreakSubjectCompleted] = useState<'Mathematics' | 'English' | null>(null);
   const [breakNextSubject, setBreakNextSubject] = useState<'English' | 'Verbal Reasoning' | null>(null);
@@ -57,15 +58,21 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const [break1Taken, setBreak1Taken] = useState(false);
   const [break2Taken, setBreak2Taken] = useState(false);
 
-  // Section filter in question navigator for 150-question Mixed exam
+  // Section filter in question navigator for Mixed exam
   const [navigatorSection, setNavigatorSection] = useState<'all' | 'math' | 'eng' | 'vr'>('all');
 
   // Helper to determine subject of current question in Mixed mode
   const getCurrentSectionName = (index: number): string => {
-    if (!isMixedExam) return `${exam.subject} Examination`;
-    if (index < 50) return 'Mixed Examination • Section 1: Mathematics';
-    if (index < 100) return 'Mixed Examination • Section 2: English';
-    return 'Mixed Examination • Section 3: Verbal Reasoning';
+    const qSubj = exam.questions[index]?.subject;
+    if (!isMixedExam) {
+      return exam.schoolLevel ? `${exam.subject} • ${exam.schoolLevel}` : `${exam.subject} Assessment`;
+    }
+    if (qSubj) {
+      return `Mixed Assessment • ${qSubj}`;
+    }
+    if (index < 50) return 'Mixed Assessment • Mathematics';
+    if (index < 100) return 'Mixed Assessment • English';
+    return 'Mixed Assessment • Verbal Reasoning';
   };
 
   // 1. Examination Timer Countdown (PAUSES completely when isBreakActive is true)
@@ -179,12 +186,12 @@ export const ExamView: React.FC<ExamViewProps> = ({
   };
 
   const handleNextQuestion = () => {
-    // Intercept section boundaries for 5-minute pause breaks in Mixed mode
-    if (isMixedExam && currentIndex === 49 && !break1Taken) {
+    // Intercept section boundaries for 5-minute pause breaks in 150-Q Mixed mode
+    if (supportsSectionBreaks && currentIndex === 49 && !break1Taken) {
       triggerBreak('Mathematics', 'English', 50, 1);
       return;
     }
-    if (isMixedExam && currentIndex === 99 && !break2Taken) {
+    if (supportsSectionBreaks && currentIndex === 99 && !break2Taken) {
       triggerBreak('English', 'Verbal Reasoning', 100, 2);
       return;
     }
@@ -329,18 +336,30 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const unansweredCount = exam.totalQuestions - answeredCount;
   const flaggedCount = exam.flaggedQuestions.length;
 
-  // Question Navigator indices filtered by section
+  // Question Navigator indices filtered by actual question subject
+  const subjectCounts = useMemo(() => {
+    let math = 0;
+    let eng = 0;
+    let vr = 0;
+    exam.questions.forEach(q => {
+      if (q.subject === 'Mathematics') math++;
+      else if (q.subject === 'English') eng++;
+      else if (q.subject === 'Verbal Reasoning') vr++;
+    });
+    return { math, eng, vr };
+  }, [exam.questions]);
+
   const visibleNavigatorIndices = useMemo(() => {
     if (!isMixedExam || navigatorSection === 'all') {
       return exam.questions.map((_, i) => i);
     }
     if (navigatorSection === 'math') {
-      return exam.questions.map((_, i) => i).filter(i => i < 50);
+      return exam.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.subject === 'Mathematics').map(({ i }) => i);
     }
     if (navigatorSection === 'eng') {
-      return exam.questions.map((_, i) => i).filter(i => i >= 50 && i < 100);
+      return exam.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.subject === 'English').map(({ i }) => i);
     }
-    return exam.questions.map((_, i) => i).filter(i => i >= 100);
+    return exam.questions.map((q, i) => ({ q, i })).filter(({ q }) => q.subject === 'Verbal Reasoning').map(({ i }) => i);
   }, [exam.questions, navigatorSection, isMixedExam]);
 
   return (
@@ -358,11 +377,9 @@ export const ExamView: React.FC<ExamViewProps> = ({
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-blue-300 dark:text-blue-400 flex items-center gap-2">
                 <span>{getCurrentSectionName(currentIndex)}</span>
-                {isMixedExam && (
-                  <span className="hidden sm:inline-block px-2 py-0.2 rounded-full bg-blue-900 text-blue-200 text-[10px] font-bold">
-                    150 Questions • 1h 30m
-                  </span>
-                )}
+                <span className="hidden sm:inline-block px-2 py-0.2 rounded-full bg-blue-900 text-blue-200 text-[10px] font-bold">
+                  {exam.totalQuestions} Questions • {exam.durationMinutes}m
+                </span>
               </div>
               <h1 className="text-lg font-bold">
                 Question {currentIndex + 1} of {exam.totalQuestions}
@@ -371,8 +388,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            {/* Optional Break Trigger button in Mixed Exam */}
-            {isMixedExam && (!break1Taken || !break2Taken) && (
+            {/* Optional Break Trigger button in 150-Q Mixed Exam */}
+            {supportsSectionBreaks && (!break1Taken || !break2Taken) && (
               <button
                 type="button"
                 id="exam-header-manual-break-btn"
@@ -548,8 +565,8 @@ export const ExamView: React.FC<ExamViewProps> = ({
               })}
             </div>
 
-            {/* Section Boundary Prompt Banner on Q50 & Q100 in Mixed Exam */}
-            {isMixedExam && currentIndex === 49 && !break1Taken && (
+            {/* Section Boundary Prompt Banner on Q50 & Q100 in 150-Q Mixed Exam */}
+            {supportsSectionBreaks && currentIndex === 49 && !break1Taken && (
               <div className="mt-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Coffee className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -573,7 +590,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
               </div>
             )}
 
-            {isMixedExam && currentIndex === 99 && !break2Taken && (
+            {supportsSectionBreaks && currentIndex === 99 && !break2Taken && (
               <div className="mt-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Coffee className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
@@ -626,7 +643,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                 className="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors shadow-xs"
               >
                 <span>
-                  {isMixedExam && (currentIndex === 49 || currentIndex === 99)
+                  {supportsSectionBreaks && (currentIndex === 49 || currentIndex === 99)
                     ? 'Complete Section & Next'
                     : 'Next Question'}
                 </span>
@@ -653,7 +670,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
             </h3>
           </div>
 
-          {/* Section Filter Pills for Mixed 150-Question Exam */}
+          {/* Section Filter Pills for Mixed Exam */}
           {isMixedExam && (
             <div className="grid grid-cols-2 gap-1.5 mb-3 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
@@ -665,7 +682,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                All (150)
+                All ({exam.questions.length})
               </button>
               <button
                 type="button"
@@ -676,7 +693,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                Maths (1-50)
+                Maths ({subjectCounts.math})
               </button>
               <button
                 type="button"
@@ -687,7 +704,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                English (51-100)
+                English ({subjectCounts.eng})
               </button>
               <button
                 type="button"
@@ -698,7 +715,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                VR (101-150)
+                VR ({subjectCounts.vr})
               </button>
             </div>
           )}

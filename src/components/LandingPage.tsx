@@ -12,9 +12,7 @@ import {
   Menu,
   X,
   MessageCircle,
-  Phone,
   CheckCircle2,
-  Check,
   Award,
   Clock,
   BookOpen,
@@ -27,15 +25,16 @@ import { ExamBoardHub } from './ExamBoardHub';
 import { SchoolLevelPracticeModal, PracticeLevelType } from './SchoolLevelPracticeModal';
 
 interface LandingPageProps {
-  onStartPractising: () => void;
+  onStartPractising: (level?: string) => void;
   onLoginClick: () => void;
-  onSelectSubject: (mode: ExamMode) => void;
+  onSelectSubject: (mode: ExamMode, level?: string) => void;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
   onOpenShortcuts?: () => void;
 }
 
-const TUTOR_WHATSAPP_LINK = "https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%20one-on-one%20tutorials%20for%20my%20child.";
+const TUTOR_WHATSAPP_LINK =
+  'https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%20one-on-one%20tutoring%20and%20personalised%20learning%20support.';
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onStartPractising,
@@ -46,6 +45,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenShortcuts,
 }) => {
   const [selectedStageId, setSelectedStageId] = useState<string>('primary-education');
+  const [subjectLevelFilter, setSubjectLevelFilter] = useState<string>('All Levels (Mixed Progression)');
   const [isCurriculumDropdownOpen, setIsCurriculumDropdownOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isDiagnosticModalOpen, setIsDiagnosticModalOpen] = useState<boolean>(false);
@@ -87,14 +87,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div>
               <span className="font-extrabold text-lg sm:text-xl tracking-tight text-blue-950 dark:text-blue-100">FUTURE STARS</span>
               <span className="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
-                11+ Examination System
+                All Ages & Education Levels
               </span>
             </div>
           </div>
 
           {/* Quick Page Navigation Anchors */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 relative">
-            {/* Interactive UK Curriculum Stages Dropdown */}
             <div className="relative">
               <button
                 id="header-curriculum-dropdown-btn"
@@ -102,15 +101,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <GraduationCap className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-                <span>UK Curriculum</span>
+                <span>Learning Stages</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isCurriculumDropdownOpen ? 'rotate-180 text-blue-700' : ''}`} />
               </button>
 
               {isCurriculumDropdownOpen && (
                 <div className="absolute top-full left-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span>British Curriculum Stages</span>
-                    <span className="text-[10px] lowercase text-blue-600 dark:text-blue-400">All 5 Tiers</span>
+                    <span>All Education Levels</span>
+                    <span className="text-[10px] lowercase text-blue-600 dark:text-blue-400">Ages 4 to Adult</span>
                   </div>
                   <div className="mt-1 space-y-1">
                     {CURRICULUM_STAGES.map((stage) => (
@@ -153,13 +152,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToSection('subjects-section')}
               className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
             >
-              11+ Subjects
+              Subjects
             </button>
             <button
               onClick={() => scrollToSection('mixed-exam-section')}
               className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
             >
-              150-Q Mixed Exam
+              Mixed Assessments
             </button>
             <button
               onClick={() => scrollToSection('tutoring-section')}
@@ -182,7 +181,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Direct WhatsApp 1-on-1 Tutorial Referral Button */}
             <a
               id="header-whatsapp-tutorial-btn"
               href={TUTOR_WHATSAPP_LINK}
@@ -195,7 +193,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>1-on-1 Tutoring</span>
             </a>
 
-            {/* Keyboard Shortcuts Guide Button */}
             {onOpenShortcuts && (
               <button
                 onClick={onOpenShortcuts}
@@ -207,7 +204,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             )}
 
-            {/* Dark Mode Toggle */}
             {onToggleDarkMode && (
               <button
                 onClick={onToggleDarkMode}
@@ -225,7 +221,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Sign In
             </button>
 
-            {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
@@ -250,12 +245,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
 
             <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="text-xs font-bold uppercase text-slate-400 px-2 py-1">Curriculum Stages</div>
+              <div className="text-xs font-bold uppercase text-slate-400 px-2 py-1">Education Stages (Ages 4–18+)</div>
               {CURRICULUM_STAGES.map((st) => (
                 <button
                   key={st.id}
                   onClick={() => handleNavigateToStage(st.id)}
-                  className="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
+                  className="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer"
                 >
                   <span>Stage {st.stageNumber}: {st.name}</span>
                   <span className="text-[10px] text-slate-500">{st.ageRange}</span>
@@ -266,37 +261,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1 text-sm font-medium">
               <button
                 onClick={() => scrollToSection('exam-board-hub-section')}
-                className="text-left py-2 px-3 text-indigo-700 dark:text-indigo-400 font-bold"
+                className="text-left py-2 px-3 text-indigo-700 dark:text-indigo-400 font-bold cursor-pointer"
               >
-                Exam Board Hub (AQA & Edexcel)
+                Exam Board Hub (AQA, Edexcel & Adult)
               </button>
               <button
                 onClick={() => scrollToSection('subjects-section')}
-                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900"
+                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900 cursor-pointer"
               >
-                11+ Subjects Practice
+                Core Subjects Practice
               </button>
               <button
                 onClick={() => scrollToSection('mixed-exam-section')}
-                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900"
+                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900 cursor-pointer"
               >
-                150-Q Mixed Exam
+                Mixed Assessments
               </button>
               <button
                 onClick={() => scrollToSection('tutoring-section')}
-                className="text-left py-2 px-3 text-emerald-700 dark:text-emerald-400 font-bold"
+                className="text-left py-2 px-3 text-emerald-700 dark:text-emerald-400 font-bold cursor-pointer"
               >
-                1-on-1 Tutoring Referral
+                1-on-1 Tutoring
               </button>
               <button
                 onClick={() => scrollToSection('how-it-works-section')}
-                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900"
+                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900 cursor-pointer"
               >
                 How It Works
               </button>
               <button
                 onClick={() => scrollToSection('faqs-section')}
-                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900"
+                className="text-left py-2 px-3 text-slate-700 dark:text-slate-300 hover:text-blue-900 cursor-pointer"
               >
                 FAQs
               </button>
@@ -305,30 +300,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
       </header>
 
-      {/* Hero Section: Simple, Focused, High-Impact */}
+      {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-14 lg:pt-16 lg:pb-18 bg-gradient-to-b from-blue-50/60 via-white to-slate-50 dark:from-slate-900/60 dark:via-slate-950 dark:to-slate-950">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100/90 dark:bg-blue-950 text-blue-900 dark:text-blue-300 text-xs font-bold uppercase tracking-wider mb-5">
             <Sparkles className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-            Official British 11+ & National Curriculum Preparation
+            Comprehensive Learning & Assessment • Ages 4 to Adult (18+)
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-[1.15]">
-            Master the 11+ & British Curriculum <span className="text-blue-900 dark:text-blue-400">with Confidence</span>
+            Master Every Subject Across Every <span className="text-blue-900 dark:text-blue-400">Age & Education Level</span>
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Practice real exam-style questions for Mathematics, English, and Verbal Reasoning with instant marking, step-by-step explanations, and personalized one-on-one tutorial support.
+            From Early Years & Primary foundations through KS3, GCSEs, A-Levels, and University or Adult Functional & Career Aptitude — practise Mathematics, English, and Critical Reasoning with instant marking, step-by-step explanations, and dedicated 1-on-1 tuition.
           </p>
 
           {/* Primary Action Buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
               id="hero-start-practising-btn"
-              onClick={onStartPractising}
+              onClick={() => onStartPractising()}
               className="w-full sm:w-auto px-7 py-3.5 text-base font-bold rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 dark:hover:bg-blue-500 text-white shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              Start 11+ Mock Exam
+              Start Assessment Practice
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -344,49 +339,49 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
           </div>
 
-          {/* Simplified Quick Stage Navigation Pills */}
+          {/* All 5 Learning Stages Quick Selector */}
           <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              Explore British Curriculum Stages:
+              Jump to Any Age & Education Stage:
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {CURRICULUM_STAGES.map((st) => (
                 <button
                   key={st.id}
                   onClick={() => handleNavigateToStage(st.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     selectedStageId === st.id
                       ? 'bg-blue-900 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400'
                   }`}
                 >
-                  Stage {st.stageNumber}: {st.ukYears}
+                  {st.ukStageName} • {st.ageRange}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Clean 4-Item Feature Highlights Strip */}
+          {/* 4-Item Feature Highlights Strip */}
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left max-w-3xl mx-auto">
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-blue-900 dark:text-blue-400 shrink-0" />
               <div>
-                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">50 & 150 Qs</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Single or Full Mocks</div>
+                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">15 / 50 / 150 Qs</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Quick or Full Mocks</div>
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center gap-3">
               <Clock className="w-5 h-5 text-blue-900 dark:text-blue-400 shrink-0" />
               <div>
-                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">40m / 90m</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Timed Exam Clocks</div>
+                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">15m / 40m / 90m</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Adaptive Timers</div>
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center gap-3">
               <Award className="w-5 h-5 text-blue-900 dark:text-blue-400 shrink-0" />
               <div>
-                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">GL / CEM / AQA</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Accredited Boards</div>
+                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">Ages 4 to 18+</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Primary to University</div>
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center gap-3">
@@ -400,7 +395,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* UK Curriculum & Progression Ladder Navigator Section */}
+      {/* Curriculum & Lifelong Progression Ladder Navigator */}
       <CurriculumLadderNavigator
         selectedStageId={selectedStageId}
         onStageChange={setSelectedStageId}
@@ -410,45 +405,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         onOpenDiagnostic={handleOpenDiagnostic}
       />
 
-      {/* AQA & Edexcel UK Examination Board Hub, Timelines & Checklists */}
+      {/* Examination Board & School Level Hub */}
       <ExamBoardHub
         onOpenDiagnostic={handleOpenDiagnostic}
         onSelectStage={handleNavigateToStage}
       />
 
-      {/* Dedicated 1-on-1 Tutoring Referral Section (WhatsApp: +234 706 271 2735) */}
+      {/* Dedicated 1-on-1 Tutoring Section */}
       <section id="tutoring-section" className="py-16 bg-gradient-to-br from-emerald-50 via-teal-50/50 to-blue-50 dark:from-slate-900 dark:via-emerald-950/20 dark:to-slate-900 border-y border-emerald-200 dark:border-emerald-900/40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="p-6 sm:p-10 rounded-3xl bg-white dark:bg-slate-850 border border-emerald-200 dark:border-emerald-800/60 shadow-lg relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-100 dark:bg-emerald-900/20 rounded-full blur-3xl -z-10" />
-
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-4 max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  Personalized 1-on-1 Tutoring Available
+                  1-on-1 Tutoring for Every Age & Stage
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-tight">
-                  Want Dedicated One-on-One Tutoring for Your Child?
+                  Dedicated One-on-One Coaching for Children, Teens & Adult Learners
                 </h2>
 
                 <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Connect directly with our experienced British Curriculum specialist tutors for personalized online tutoring. We provide focused coaching for 11+ Grammar School Entrance (GL Assessment & CEM), Key Stage 3, GCSEs, and A-Levels.
+                  Connect directly with specialist tutors tailored to your exact educational goal: Early Years & Primary foundations, KS3 & GCSE preparation (AQA, Edexcel, OCR), A-Levels & university admissions, or Adult Functional Skills & numerical aptitude.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                   <div className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Targeted Weakness Remediation</span>
+                    <span>All-Ages Curriculum Tutors</span>
                   </div>
                   <div className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>GL & CEM Exam Techniques</span>
+                    <span>Custom Diagnostic Roadmaps</span>
                   </div>
                   <div className="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Weekly Parent Progress Reports</span>
+                    <span>Flexible Evening & Weekend Slots</span>
                   </div>
                 </div>
               </div>
@@ -465,7 +458,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   Official WhatsApp Desk
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 mb-4">
-                  Quick consultation for schedules, syllabus & tutor matching
+                  Quick consultation for schedules, level matching & goals
                 </div>
                 <a
                   id="section-whatsapp-chat-btn"
@@ -483,16 +476,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Subjects Selection Section */}
+      {/* Core Subjects Section with Level Filter */}
       <section id="subjects-section" className="py-16 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-3xl mx-auto mb-8">
             <h2 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-              Three Main 11+ Subjects
+              Three Core Disciplines Across All Education Levels
             </h2>
             <p className="mt-3 text-slate-600 dark:text-slate-400">
-              Each module tests essential curriculum skills evaluated by Grammar Schools and Independent 11+ Boards (GL Assessment & CEM style).
+              Choose your target age bracket below, then launch timed practice tailored to your curriculum tier.
             </p>
+          </div>
+
+          {/* Interactive Level Pre-Selector */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+            {[
+              { id: 'All Levels (Mixed Progression)', label: 'All Levels' },
+              { id: 'Primary (Ages 4–11)', label: 'Primary (Ages 4–11)' },
+              { id: 'Key Stage 3 (Ages 11–14)', label: 'KS3 (Ages 11–14)' },
+              { id: 'GCSE & High School (Ages 14–16)', label: 'GCSE (Ages 14–16)' },
+              { id: 'Sixth Form & A-Levels (Ages 16–18)', label: 'A-Levels (Ages 16–18)' },
+              { id: 'Higher Ed & Adult Learning (18+)', label: 'Higher Ed & Adult (18+)' }
+            ].map((lvl) => (
+              <button
+                key={lvl.id}
+                type="button"
+                onClick={() => setSubjectLevelFilter(lvl.id)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                  subjectLevelFilter === lvl.id
+                    ? 'bg-blue-900 text-white border-blue-900 shadow-xs'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                }`}
+              >
+                {lvl.label}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -502,12 +520,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xl mb-4">
                   123
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Mathematics Practice</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Mathematics & Numeracy</h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Covers fractions, decimals, percentages, ratio & proportion, algebra, geometry, perimeter, time, money, and multi-step word problems.
+                  Progresses smoothly from Primary place value & fractions through KS3 algebra, GCSE trigonometry, A-Level calculus, and workplace financial numeracy.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {['Fractions', 'Decimals', 'Algebra', 'Geometry', 'Word Problems'].map(t => (
+                  {['Arithmetic', 'Algebra', 'Geometry', 'Calculus', 'Financial Maths'].map(t => (
                     <span key={t} className="text-xs px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-300 font-medium">
                       {t}
                     </span>
@@ -515,7 +533,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => onSelectSubject('Mathematics')}
+                onClick={() => onSelectSubject('Mathematics', subjectLevelFilter)}
                 className="mt-6 w-full py-2.5 px-4 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 Practise Maths <ChevronRight className="w-4 h-4" />
@@ -528,12 +546,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xl mb-4">
                   ABC
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">English Practice</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">English Language & Literacy</h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Tests reading comprehension, advanced vocabulary, spelling, punctuation, grammar, homophones, synonyms, and parts of speech.
+                  Builds reading comprehension, phonics/SPaG, GCSE rhetoric, A-Level pragmatics & literary theory, and clear academic or workplace writing.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {['Grammar', 'Vocabulary', 'Spelling', 'Punctuation', 'Comprehension'].map(t => (
+                  {['Comprehension', 'Grammar', 'Rhetoric', 'Pragmatics', 'Academic Writing'].map(t => (
                     <span key={t} className="text-xs px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-300 font-medium">
                       {t}
                     </span>
@@ -541,25 +559,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => onSelectSubject('English')}
+                onClick={() => onSelectSubject('English', subjectLevelFilter)}
                 className="mt-6 w-full py-2.5 px-4 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 Practise English <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Verbal Reasoning */}
+            {/* Verbal & Critical Reasoning */}
             <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:border-blue-300 hover:shadow-md transition-all bg-slate-50/50 dark:bg-slate-800/50 flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xl mb-4">
                   VR
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Verbal Reasoning Practice</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Verbal & Critical Reasoning</h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Focuses on letter & number sequences, analogies, cipher codes, odd one out, hidden words, word relationships, and logical reasoning.
+                  Develops sequences, word relationships, deductive syllogisms, SHL/UCAT critical reasoning (True/False/Cannot Say), and GMAT/MAT logic.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {['Letter Sequences', 'Codes', 'Analogies', 'Odd One Out', 'Hidden Words'].map(t => (
+                  {['Sequences', 'Deductive Logic', 'Analogies', 'Critical Analysis', 'Aptitude'].map(t => (
                     <span key={t} className="text-xs px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-300 font-medium">
                       {t}
                     </span>
@@ -567,41 +585,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => onSelectSubject('Verbal Reasoning')}
+                onClick={() => onSelectSubject('Verbal Reasoning', subjectLevelFilter)}
                 className="mt-6 w-full py-2.5 px-4 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                Practise Verbal Reasoning <ChevronRight className="w-4 h-4" />
+                Practise Reasoning <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* 150-Question Mixed Exam Showcase Banner */}
+          {/* Mixed Exam Showcase Banner */}
           <div id="mixed-exam-section" className="mt-10 rounded-2xl bg-gradient-to-r from-amber-500/15 via-blue-900/5 to-indigo-900/15 dark:from-amber-500/10 dark:via-blue-900/20 dark:to-indigo-900/20 border-2 border-amber-400/60 dark:border-amber-500/50 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
             <div className="space-y-2 max-w-3xl">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black uppercase tracking-wider">
-                  Full 11+ Mock Exam
+                  All-Levels Mixed Assessment
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 text-xs font-bold">
-                  150 Questions • 1 Hour 30 Minutes
+                  15, 50, or 150 Questions
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 text-xs font-bold">
-                  5-Min Paused Subject Breaks
+                  5-Min Paused Section Breaks
                 </span>
               </div>
               <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100">
-                150-Question Mixed Examination (Maths + English + Verbal Reasoning)
+                Combined Multi-Subject Examination (Maths + English + Reasoning)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Take the ultimate grammar school readiness challenge: 50 Mathematics + 50 English + 50 Verbal Reasoning. After finishing each subject section, you can take a 5-minute pause break. The exam clock freezes completely and immediately resumes the instant you press Continue.
+                Evaluate all three disciplines in a single sitting tailored to any age bracket—from a 15-question quick benchmark up to the full 150-question 90-minute marathon with paused subject breaks.
               </p>
             </div>
             <button
               id="landing-mixed-exam-btn"
-              onClick={() => onSelectSubject('Mixed')}
+              onClick={() => onSelectSubject('Mixed', subjectLevelFilter)}
               className="px-8 py-4 rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 dark:hover:bg-blue-500 text-white font-black text-base shadow-md hover:shadow-lg flex items-center gap-2 shrink-0 transition-all cursor-pointer"
             >
-              Start 150-Question Mixed Exam <ArrowRight className="w-5 h-5" />
+              Start Mixed Assessment <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -613,60 +631,60 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">How It Works</h2>
             <p className="mt-3 text-slate-600 dark:text-slate-400">
-              Designed specifically to replicate official UK Grammar School entrance examinations.
+              Designed for learners of every age—from first school milestones to university and adult career exams.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 flex items-center justify-center font-bold mb-4">1</div>
-              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Provide Name & Subject</h4>
+              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Pick Level & Subject</h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Enter candidate name and choose English, Maths, Verbal Reasoning, or Mixed 150Q Practice.
+                Choose any age stage (Primary to Adult 18+) plus Maths, English, Reasoning, or Combined Mixed mode.
               </p>
             </div>
 
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 flex items-center justify-center font-bold mb-4">2</div>
-              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Timed 50 Questions</h4>
+              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Timed Practice Session</h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Answer 50 questions in exactly 40 minutes with a countdown timer, flag tools, and question navigation.
+                Complete a 15-Q quick check (15m), 50-Q standard paper (40m), or 150-Q full mock (90m) with flag tools.
               </p>
             </div>
 
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 flex items-center justify-center font-bold mb-4">3</div>
-              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Instant Marking</h4>
+              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Instant Analytics</h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Get marked instantly with score, percentage, correct/incorrect totals, and time breakdown.
+                Receive instant marking with score, percentage, time metrics, and topic-by-topic diagnostics.
               </p>
             </div>
 
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 flex items-center justify-center font-bold mb-4">4</div>
-              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Solutions & PDF Certificate</h4>
+              <h4 className="font-bold text-lg text-slate-900 dark:text-slate-100">Solutions & PDF Report</h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Review step-by-step solutions for mistakes and download an official PDF result report.
+                Inspect worked step-by-step solutions for every mistake and download an official PDF certificate.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Student Account Progress Tracking Banner */}
+      {/* Learner Account Progress Tracking Banner */}
       <section className="py-12 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white text-left shadow-lg border border-blue-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
                 <Sparkles className="w-3 h-3" />
-                Student Account Recommended
+                Free Learner Profile
               </div>
               <h3 className="text-lg sm:text-xl font-black">
-                Register Your Student Account to Track Progress
+                Create Your Account to Track Growth Across Every Level
               </h3>
               <p className="text-xs sm:text-sm text-blue-200 leading-relaxed">
-                Create a student profile so our tutors can track your mock scores, review your mistaken questions, analyze topic strengths, and support your grammar school prep.
+                Sign in so our tutors and your personal analytics dashboard can track mock scores, save mistaken questions for revision, and monitor readiness across any education stage.
               </p>
             </div>
             <button
@@ -691,40 +709,44 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700/80">
               <h4 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-900 dark:text-blue-400" />
-                How many questions are in each test?
+                Which ages and education levels does FUTURE STARS support?
               </h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Each single-subject examination has 50 multiple-choice questions with a 40-minute countdown. The Mixed Mock Examination has 150 questions (50 Maths + 50 English + 50 VR) in 90 minutes with 5-minute paused subject breaks.
+                We support learners of all ages—from Early Years & Primary school students (Ages 4–11), Key Stage 3 (11–14), GCSE & High School (14–16), and Sixth Form / A-Levels (16–18), all the way to University bridging, Functional Skills Level 2, and Adult career aptitude exams (18+).
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700/80">
               <h4 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-900 dark:text-blue-400" />
-                How can I book a 1-on-1 tutorial for my child?
+                How many questions and what timers are available?
               </h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                You can reach out directly to our tutoring coordinator on <a href={TUTOR_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-600 dark:text-emerald-400 underline">WhatsApp</a>. Our coordinators will match your child with a specialist tutor based on their current stage and target grammar schools.
+                You can take a 15-question Quick Check (15 minutes), a 50-question Standard Paper (40 minutes), or the full 150-question Mixed Assessment (90 minutes across Mathematics, English, and Verbal/Critical Reasoning with 5-minute paused subject breaks).
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700/80">
               <h4 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-900 dark:text-blue-400" />
-                Can I download and print my result?
+                How can I book a 1-on-1 tutorial for myself or my child?
               </h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Yes! Every candidate can download an official FUTURE STARS PDF Certificate showing total score, percentage, time spent, topic analysis, and question explanations.
+                Message our tutoring desk directly on{' '}
+                <a href={TUTOR_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-600 dark:text-emerald-400 underline">
+                  WhatsApp
+                </a>
+                . Our coordinators match learners of any age with a specialist tutor aligned to their level, exam board, or personal learning goals.
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700/80">
               <h4 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-900 dark:text-blue-400" />
-                Are questions repeated during an examination?
+                Can I download my result certificate and avoid duplicate questions?
               </h4>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                No. Our dynamic test generation engine strictly tracks session questions to guarantee zero repeats and ensures all four multiple-choice answer options are distinct and accurately verified.
+                Yes! Every completed assessment generates a downloadable FUTURE STARS PDF Report with score breakdown and worked explanations, and our test engine guarantees zero repeated questions within any exam session.
               </p>
             </div>
           </div>
@@ -735,14 +757,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="py-16 bg-blue-950 text-white text-center">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
-            Ready to Excel in Your Examinations?
+            Ready to Start Learning at Your Level?
           </h2>
           <p className="mt-4 text-blue-200 text-base max-w-xl mx-auto">
-            Start a free 50-question mock exam right now, or contact us for personalized 1-on-1 tutoring.
+            Launch a tailored timed assessment right now, or connect with us for dedicated 1-on-1 coaching at any stage.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
-              onClick={onStartPractising}
+              onClick={() => onStartPractising()}
               className="w-full sm:w-auto px-7 py-3.5 text-base font-bold rounded-xl bg-white text-blue-950 hover:bg-blue-50 shadow-md transition-all cursor-pointer"
             >
               Start Free Practice
@@ -772,7 +794,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             />
             <div className="flex items-center gap-2">
               <span className="font-bold text-white text-sm">FUTURE STARS</span>
-              <span>• UK 11+ Entrance & National Curriculum Platform</span>
+              <span>• All-Ages Learning & Assessment Platform (Ages 4–18+)</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -791,7 +813,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </footer>
 
-      {/* Floating WhatsApp Quick-Contact Button (Always Accessible) */}
+      {/* Floating WhatsApp Quick-Contact Button */}
       <div className="fixed bottom-6 right-6 z-40">
         <a
           id="floating-whatsapp-tutorial-btn"
@@ -803,31 +825,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         >
           <div className="relative">
             <MessageCircle className="w-5 h-5 text-white" />
-            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-200"></span>
-            </span>
+            <span className="absolute -top-1 -right-1 inline-flex rounded-full h-2.5 w-2.5 bg-emerald-200 border border-emerald-700" />
           </div>
           <span className="text-xs font-black tracking-wide pr-1">1-on-1 Tutoring</span>
         </a>
       </div>
 
-      {/* Level-Specific Diagnostic & Practice Quiz Modal (KS3, GCSE, AQA, A-Level) */}
+      {/* Multi-Level Diagnostic & Practice Quiz Modal */}
       {isDiagnosticModalOpen && (
         <SchoolLevelPracticeModal
           isOpen={isDiagnosticModalOpen}
           onClose={() => setIsDiagnosticModalOpen(false)}
           defaultLevel={diagnosticLevel}
           defaultAqaSetId={diagnosticAqaSetId}
-          onBookTutoring={(level) => {
-            setIsDiagnosticModalOpen(false);
-            window.open(
-              `https://wa.me/2347062712735?text=${encodeURIComponent(
-                `Hello FUTURE STARS, I would like to inquire about ${level} one-on-one tutorials for my child.`
-              )}`,
-              '_blank'
-            );
-          }}
         />
       )}
     </div>

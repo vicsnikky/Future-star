@@ -81,12 +81,13 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
         date: formattedDate,
         fullDate: dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
         subject: attempt.subject,
+        schoolLevel: attempt.schoolLevel || 'All Levels',
         percentage: attempt.percentage,
         score: attempt.score,
         totalQuestions: attempt.totalQuestions,
         timeMinutes: Math.round((attempt.timeUsedSeconds || 0) / 60),
         secondsPerQuestion: avgSecondsPerQ,
-        targetBenchmark: 80 // Grammar school standard benchmark
+        targetBenchmark: 80 // Honors / distinction benchmark
       };
     });
   }, [filteredHistory]);
@@ -225,7 +226,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
               <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">Progress & Performance Analytics</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Track candidate score trajectories, subject mastery, and target grammar school benchmarks over time.
+              Track learner score trajectories, subject mastery, and distinction benchmarks across all education stages.
             </p>
           </div>
 
@@ -257,7 +258,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
           <div className="max-w-md mx-auto">
             <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">Start Practicing to Build Your Progress Chart</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Complete your first 50-question 11+ practice exam in Mathematics, English, or Verbal Reasoning. Your score curves, speed metrics, and topic mastery will automatically plot here!
+              Complete your first timed practice assessment in Mathematics, English, or Verbal Reasoning at any stage. Your score curves, speed metrics, and topic mastery will automatically plot here!
             </p>
           </div>
           {onStartExam && (
@@ -312,12 +313,12 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
 
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
               <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-                <span className="text-xs font-bold uppercase tracking-wider">Grammar Benchmark</span>
+                <span className="text-xs font-bold uppercase tracking-wider">Target Benchmark</span>
                 <Target className="w-4 h-4 text-purple-700 dark:text-purple-400" />
               </div>
               <div className="text-2xl font-black text-purple-900 dark:text-purple-300 mt-2">80%</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Typical UK Grammar School pass standard
+                Distinction &amp; honours target standard
               </div>
             </div>
 
@@ -336,7 +337,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                 <span className="text-xs font-normal text-slate-400 ml-1">/ question</span>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Target: 48s per question for 50 Qs in 40m
+                Target: ~48s per question on timed tests
               </div>
             </div>
           </div>
@@ -350,7 +351,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                   Score Progression Over Time
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  See how scores climb across consecutive attempts compared to the 80% Grammar School benchmark.
+                  See how scores climb across consecutive attempts compared to the 80% Distinction benchmark.
                 </p>
               </div>
 
@@ -413,6 +414,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                           return (
                             <div className="bg-slate-900 text-white p-3 rounded-xl text-xs shadow-xl border border-slate-800">
                               <div className="font-bold text-slate-200">{data.attemptNumber} • {data.subject}</div>
+                              <div className="text-[10px] text-blue-300">{data.schoolLevel}</div>
                               <div className="text-[10px] text-slate-400 mt-0.5">{data.fullDate}</div>
                               <div className="mt-2 text-sm font-black text-emerald-400">
                                 {data.percentage}% ({data.score}/{data.totalQuestions} marks)
@@ -432,7 +434,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                       strokeDasharray="4 4"
                       strokeWidth={1.5}
                       label={{
-                        value: 'Grammar Benchmark (80%)',
+                        value: 'Target Benchmark (80%)',
                         position: 'top',
                         fill: '#9333ea',
                         fontSize: 10,
@@ -529,7 +531,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                   Subject Mastery Comparison
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
-                  Average accuracy percentage across each core 11+ discipline.
+                  Average accuracy percentage across each core academic discipline.
                 </p>
 
                 <div className="h-60 w-full">
@@ -557,7 +559,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                       <ReferenceLine y={80} stroke="#9333ea" strokeDasharray="3 3" />
                       <Bar dataKey="averagePercentage" radius={[6, 6, 0, 0]}>
                         {subjectBreakdown.map((entry, index) => {
-                          const colors = ['#3b82f6', '#10b981', '#8b5cf6'];
+                          const colors = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b'];
                           return <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />;
                         })}
                       </Bar>
@@ -566,7 +568,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+              <div className={`grid gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 text-center ${subjectBreakdown.length >= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
                 {subjectBreakdown.map(sub => (
                   <div key={sub.subject} className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                     <div className="text-[11px] font-bold text-slate-600 dark:text-slate-400 truncate">{sub.subject}</div>
@@ -652,7 +654,7 @@ export const StudentProgressAnalytics: React.FC<StudentProgressAnalyticsProps> =
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span>Hard Grammar School Standard</span>
+                <span>All-Ages Academic Standard</span>
                 <span className="font-semibold text-blue-900 dark:text-blue-400">Updated in real-time</span>
               </div>
             </div>

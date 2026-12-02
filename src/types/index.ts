@@ -2,11 +2,21 @@ export type SubjectType = 'English' | 'Mathematics' | 'Verbal Reasoning';
 export type ExamMode = 'English' | 'Mathematics' | 'Verbal Reasoning' | 'Mixed';
 export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard';
 
+export type EducationLevelOption =
+  | 'Early Years & Primary (Ages 4–11)'
+  | 'Secondary KS3 (Ages 11–14)'
+  | 'GCSE & High School (Ages 14–16)'
+  | 'Sixth Form & A-Levels (Ages 16–18)'
+  | 'Higher Education & Adult Learning (Ages 18+)'
+  | 'All Levels (Mixed Progression)';
+
 export interface Question {
   id: string;
   subject: SubjectType;
   topic: string;
   difficulty: DifficultyLevel;
+  educationLevel?: string;
+  ageGroup?: string;
   questionText: string;
   options: string[]; // typically A, B, C, D (and sometimes E)
   correctAnswer: string; // The text or matching option
@@ -27,6 +37,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   role: 'student' | 'admin';
+  educationLevel?: string;
   createdAt: string;
 }
 
@@ -39,11 +50,11 @@ export interface ExamAttempt {
   subject: ExamMode;
   schoolLevel?: string;
   startTime: string; // ISO string
-  durationMinutes: number; // 40
-  totalQuestions: number; // 50
-  questions: Question[]; // The exact snapshot of 50 questions presented
+  durationMinutes: number;
+  totalQuestions: number;
+  questions: Question[]; // The exact snapshot of questions presented
   studentAnswers: Record<number, string>; // question index -> chosen answer
-  flaggedQuestions: number[]; // array of question indices (0..49)
+  flaggedQuestions: number[]; // array of question indices
   status: 'in_progress' | 'completed' | 'abandoned';
   submittedAt?: string;
   timeUsedSeconds?: number;

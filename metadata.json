@@ -1,6 +1,6 @@
 {
   "name": "FUTURE STARS - 11+ Examination Practice Platform",
-  "description": "Online British curriculum examination practice and academic progression platform covering Primary (Years 1–6 / KS2 SATs & 11+ Grammar School Entrance), Secondary Key Stage 3, GCSEs (AQA, Pearson Edexcel, OCR), and Sixth Form (AS/A-Levels).",
+  "description": "Comprehensive learning and examination practice platform for all ages and all education levels—covering Early Years & Primary (KS1/KS2 & Entrance), Secondary Key Stage 3, GCSEs (AQA, Pearson Edexcel, OCR), Sixth Form (AS/A-Levels), University Admissions, and Adult & Lifelong Learning.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

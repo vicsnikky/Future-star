@@ -20,18 +20,18 @@ export function downloadExamResultPdf(attempt: ExamAttempt) {
 
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text('Official 11+ Examination Certificate & Report', 14, 27);
+  doc.text('Official All-Ages Academic Assessment Certificate & Report', 14, 27);
 
   // Student details section
   doc.setTextColor(30, 41, 59); // Slate-800
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
-  doc.text('STUDENT RESULT SUMMARY', 14, 48);
+  doc.text('LEARNER RESULT SUMMARY', 14, 48);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Candidate Name: ${attempt.studentName || 'Student'}`, 14, 56);
-  doc.text(`Subject: ${attempt.subject} Practice`, 14, 62);
+  doc.text(`Learner Name: ${attempt.studentName || 'Student'}`, 14, 56);
+  doc.text(`Subject & Level: ${attempt.subject} • ${attempt.schoolLevel || 'All Levels'}`, 14, 62);
   doc.text(`Date & Time: ${new Date(attempt.submittedAt || attempt.startTime).toLocaleString('en-GB')}`, 14, 68);
   const timeMinutes = Math.floor((attempt.timeUsedSeconds || 0) / 60);
   const timeSeconds = (attempt.timeUsedSeconds || 0) % 60;
@@ -128,10 +128,10 @@ export function downloadExamResultPdf(attempt: ExamAttempt) {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
-    doc.text('FUTURE STARS 11+ Examination Practice Platform • Built for Academic Excellence', 105, 290, { align: 'center' });
+    doc.text('FUTURE STARS All-Ages Assessment & Practice Platform • Built for Lifelong Academic Excellence', 105, 290, { align: 'center' });
   }
 
   // Save
   const safeName = (attempt.studentName || 'Student').replace(/\s+/g, '_');
-  doc.save(`FUTURE_STARS_11Plus_Result_${safeName}.pdf`);
+  doc.save(`FUTURE_STARS_Result_${safeName}.pdf`);
 }

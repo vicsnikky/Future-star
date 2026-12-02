@@ -21,6 +21,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
+  const [educationLevel, setEducationLevel] = useState('All Levels (Mixed Progression)');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -62,6 +63,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           email: user.email || cleanEmail,
           displayName: displayName.trim(),
           role: isAdmin ? 'admin' : 'student',
+          educationLevel: isAdmin ? undefined : educationLevel,
           createdAt: new Date().toISOString(),
         };
 
@@ -180,7 +182,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                 {isRegister ? 'Create Account' : 'Welcome Back'}
               </h3>
               <p className="text-xs text-slate-500">
-                {isAdminMode ? 'Administrator Portal' : 'Student Examination Portal'}
+                {isAdminMode ? 'Administrator Portal' : 'All-Ages Learning & Assessment Portal'}
               </p>
             </div>
           </div>
@@ -201,23 +203,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           )}
 
           {isRegister && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Candidate Full Name
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  id="auth-display-name-input"
-                  type="text"
-                  required
-                  placeholder="e.g. Oliver Smith"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-blue-900"
-                />
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Learner Full Name
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <input
+                    id="auth-display-name-input"
+                    type="text"
+                    required
+                    placeholder="e.g. Alex Taylor"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-blue-900"
+                  />
+                </div>
               </div>
-            </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Education Level / Stage
+                </label>
+                <select
+                  id="auth-education-level-select"
+                  value={educationLevel}
+                  onChange={(e) => setEducationLevel(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-900"
+                >
+                  <option value="Primary (Ages 4–11)">Early Years &amp; Primary (Ages 4–11)</option>
+                  <option value="Key Stage 3 (Ages 11–14)">Secondary KS3 (Ages 11–14)</option>
+                  <option value="GCSE & High School (Ages 14–16)">GCSE &amp; High School (Ages 14–16)</option>
+                  <option value="Sixth Form & A-Levels (Ages 16–18)">Sixth Form &amp; A-Levels (Ages 16–18)</option>
+                  <option value="Higher Ed & Adult Learning (18+)">Higher Ed &amp; Adult Learning (18+)</option>
+                  <option value="All Levels (Mixed Progression)">All Levels Combined</option>
+                </select>
+              </div>
+            </>
           )}
 
           <div>

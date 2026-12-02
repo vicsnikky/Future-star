@@ -18,23 +18,28 @@ function getGenAI(): GoogleGenAI | null {
     return null;
   }
   if (!genAIInstance) {
-    genAIInstance = new GoogleGenAI({ apiKey });
+    genAIInstance = new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
   }
   return genAIInstance;
 }
 
-// Procedural fallback question generator for 11+ exams
+// Procedural fallback question generator across all education levels
 function generateProceduralQuestions(params: {
   subject: string;
   topic?: string;
   categories?: string[];
   difficulty?: string;
+  educationLevel?: string;
   count: number;
   referenceContext?: string;
 }) {
   const result = [];
   const subject = params.subject || 'Mathematics';
-  const difficulty = params.difficulty || 'Hard';
+  const difficulty = params.difficulty || 'Medium';
+  const educationLevel = params.educationLevel || 'All Levels';
 
   const categoryList: string[] = (Array.isArray(params.categories) && params.categories.length > 0)
     ? params.categories
@@ -55,16 +60,17 @@ function generateProceduralQuestions(params: {
           subject,
           topic,
           difficulty,
-          questionText: `What is ${num1}/${den} + ${num2}/${den} simplified?`,
+          educationLevel,
+          questionText: `Compute ${num1}/${den} + ${num2}/${den} as a single fraction.`,
           options,
           correctAnswer: correct,
-          explanation: `Since denominators are identical (${den}), simply add numerators: ${num1} + ${num2} = ${totalNum}. Result is ${correct}.`,
+          explanation: `Since denominators are identical (${den}), add the numerators: ${num1} + ${num2} = ${totalNum}. Result is ${correct}.`,
           stepByStepSolution: `Step 1: Check denominators: both are ${den}.\nStep 2: Add numerators: ${num1} + ${num2} = ${totalNum}.\nStep 3: Result = ${correct}.`,
           sourceType: 'ai_generated',
           approved: false,
           createdAt: new Date().toISOString()
         });
-      } else if (topic.toLowerCase().includes('percent') || topic.toLowerCase().includes('money')) {
+      } else if (topic.toLowerCase().includes('percent') || topic.toLowerCase().includes('money') || topic.toLowerCase().includes('financ')) {
         const pct = 10 * (1 + (i % 5));
         const base = 50 + i * 20;
         const val = (pct / 100) * base;
@@ -75,7 +81,8 @@ function generateProceduralQuestions(params: {
           subject,
           topic,
           difficulty,
-          questionText: `A jacket priced at £${base} has a ${pct}% discount. What is the final price?`,
+          educationLevel,
+          questionText: `An item priced at £${base} has a ${pct}% discount applied. What is the final price?`,
           options,
           correctAnswer: correct,
           explanation: `${pct}% of £${base} = £${val}. Original price (£${base}) minus discount (£${val}) gives £${base - val}.`,
@@ -94,6 +101,7 @@ function generateProceduralQuestions(params: {
           subject,
           topic,
           difficulty,
+          educationLevel,
           questionText: `Solve for y: 3y + ${b} = ${sum}`,
           options,
           correctAnswer: correct,
@@ -117,6 +125,7 @@ function generateProceduralQuestions(params: {
         subject: 'English',
         topic: topic || selected.topic,
         difficulty,
+        educationLevel,
         questionText: `Which option gives the most accurate meaning for the word "${selected.word}"?`,
         options: opts,
         correctAnswer: selected.syn,
@@ -127,7 +136,6 @@ function generateProceduralQuestions(params: {
         createdAt: new Date().toISOString()
       });
     } else {
-      // Verbal Reasoning
       const startLetterCode = 65 + (i % 15);
       const c1 = String.fromCharCode(startLetterCode);
       const c2 = String.fromCharCode(startLetterCode + 2);
@@ -141,9 +149,10 @@ function generateProceduralQuestions(params: {
 
       result.push({
         subject: 'Verbal Reasoning',
-        topic: topic || 'Letter sequences',
+        topic: topic || 'Logical sequences',
         difficulty,
-        questionText: `Find the next letter in the pattern: ${c1}, ${c2}, ${c3}, ${c4}, ( ? )`,
+        educationLevel,
+        questionText: `Find the next letter in the logical pattern: ${c1}, ${c2}, ${c3}, ${c4}, ( ? )`,
         options: opts,
         correctAnswer: correct,
         explanation: `The pattern advances by skipping one letter (+2) each time. After ${c4}, +2 is ${correct}.`,
@@ -158,7 +167,7 @@ function generateProceduralQuestions(params: {
 }
 
 async function callGeminiWithFallback(ai: GoogleGenAI, payload: any, schema: any): Promise<any[]> {
-  const models = ['gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+  const models = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.1-flash-lite'];
   let lastErr = null;
   for (const model of models) {
     try {
@@ -178,7 +187,7 @@ async function callGeminiWithFallback(ai: GoogleGenAI, payload: any, schema: any
       }
     } catch (err: any) {
       lastErr = err;
-      console.warn(`Model ${model} request failed, attempting secondary model:`, err?.message?.slice(0, 100));
+      console.warn(`Model ${model} request failed, attempting secondary model:`, err?.message?.slice(0, 120));
     }
   }
   throw lastErr || new Error('All AI models unavailable');
@@ -191,15 +200,26 @@ async function startServer() {
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-  // API Routes
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      platform: 'FUTURE STARS Multi-Level Learning & Assessment Platform',
+      timestamp: new Date().toISOString()
+    });
   });
 
-  // 1. Generate AI Questions Endpoint
+  // 1. Generate AI Questions Endpoint (All Ages & Education Levels)
   app.post('/api/generate-questions', async (req, res) => {
     try {
-      const { subject, topic, categories, difficulty, count = 5, referenceContext } = req.body;
+      const {
+        subject,
+        topic,
+        categories,
+        difficulty = 'Medium',
+        educationLevel = 'All Levels',
+        count = 5,
+        referenceContext
+      } = req.body;
       const parsedCount = Math.min(Math.max(Number(count) || 5, 1), 20);
 
       const selectedCategories: string[] = Array.isArray(categories) && categories.length > 0
@@ -207,7 +227,6 @@ async function startServer() {
         : (topic ? [topic] : ['General Practice']);
 
       const categoriesStr = selectedCategories.join(', ');
-
       const ai = getGenAI();
 
       if (!ai) {
@@ -216,29 +235,32 @@ async function startServer() {
           subject: subject || 'Mathematics',
           topic,
           categories: selectedCategories,
-          difficulty: difficulty || 'Hard',
+          difficulty,
+          educationLevel,
           count: parsedCount,
           referenceContext
         });
         return res.json({ questions: fallbackQuestions, method: 'procedural_fallback' });
       }
 
-      const prompt = `You are a senior UK 11+ Examination author for the FUTURE STARS platform.
-Generate exactly ${parsedCount} original, high-calibre UK 11+ grammar school entrance examination questions (GL Assessment and CEM standard).
+      const prompt = `You are a senior curriculum & examination author for the FUTURE STARS multi-level education platform serving learners of all ages (from Early Years & Primary Ages 4-11 through KS3, GCSE, A-Levels, University bridging, and Adult/Professional learning 18+).
+Generate exactly ${parsedCount} original, rigorous examination questions calibrated strictly to the requested level and difficulty.
+Education Level / Age Stage: ${educationLevel}
 Subject: ${subject || 'Mathematics'}
 Target Categories/Topics: ${categoriesStr}
 (Distribute the ${parsedCount} questions evenly across the above selected categories. For each question, specify which selected category it belongs to in the 'topic' field).
-Difficulty: ${difficulty || 'Hard'} (Grammar School entrance level for 10-11 year old students)
+Difficulty: ${difficulty}
 
-${referenceContext ? `Reference Context from Past Papers:\n"${referenceContext}"\n(Do NOT copy verbatim; construct new questions assessing the same cognitive skills).` : ''}
+${referenceContext ? `Reference Context from Study Materials / Past Papers:\n"${referenceContext}"\n(Do NOT copy verbatim; construct original questions assessing the equivalent skills).` : ''}
 
 QUALITY CONTROL MANDATES:
-1. Exactly one unambiguously correct answer.
-2. Exactly 4 plausible multiple-choice options (A, B, C, D) with typical student misconception distractors.
-3. The 'correctAnswer' must match one of the options character-for-character.
-4. Provide a clear, encouraging, child-friendly explanation and a step-by-step solution.
-5. Set 'topic' to the relevant category from: ${categoriesStr}.
-6. All calculations and reasoning must be 100% verified.
+1. Calibrate language, age appropriateness, and cognitive rigour strictly to "${educationLevel}" at "${difficulty}" difficulty.
+2. Exactly one unambiguously correct answer.
+3. Exactly 4 plausible multiple-choice options (A, B, C, D) with realistic distractors.
+4. The 'correctAnswer' must match one of the options character-for-character.
+5. Provide a clear, respectful explanation tailored to the learner stage, plus a step-by-step solution.
+6. Set 'topic' to the relevant category from: ${categoriesStr}.
+7. All calculations, facts, and reasoning must be 100% verified.
 `;
 
       let questions = await callGeminiWithFallback(ai, prompt, {
@@ -266,35 +288,38 @@ QUALITY CONTROL MANDATES:
           subject: subject || 'Mathematics',
           topic,
           categories: selectedCategories,
-          difficulty: difficulty || 'Hard',
+          difficulty,
+          educationLevel,
           count: parsedCount,
           referenceContext
         });
-      } else {
-        questions = questions.map((item: any, idx: number) => ({
-          subject: subject || 'Mathematics',
-          topic: item.topic || selectedCategories[idx % selectedCategories.length] || 'General Practice',
-          difficulty: difficulty || 'Hard',
-          questionText: item.questionText,
-          options: Array.isArray(item.options) ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
-          correctAnswer: item.correctAnswer || (item.options ? item.options[0] : 'Option A'),
-          explanation: item.explanation || 'Solution reasoning verified.',
-          stepByStepSolution: item.stepByStepSolution || item.explanation || '',
-          sourceType: 'ai_generated',
-          approved: false,
-          createdAt: new Date().toISOString()
-        }));
+        return res.json({ questions, method: 'procedural_fallback' });
       }
+
+      questions = questions.map((item: any, idx: number) => ({
+        subject: subject || 'Mathematics',
+        topic: item.topic || selectedCategories[idx % selectedCategories.length] || 'General Practice',
+        difficulty: difficulty || 'Medium',
+        educationLevel,
+        questionText: item.questionText,
+        options: Array.isArray(item.options) ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
+        correctAnswer: item.correctAnswer || (item.options ? item.options[0] : 'Option A'),
+        explanation: item.explanation || 'Solution reasoning verified.',
+        stepByStepSolution: item.stepByStepSolution || item.explanation || '',
+        sourceType: 'ai_generated',
+        approved: false,
+        createdAt: new Date().toISOString()
+      }));
 
       return res.json({ questions, method: 'gemini' });
     } catch (err: any) {
       console.error('Error generating AI questions:', err);
-      // Fallback gracefully so the UI never displays an unhandled error
       const fallbackQuestions = generateProceduralQuestions({
         subject: req.body?.subject || 'Mathematics',
         topic: req.body?.topic,
         categories: req.body?.categories,
-        difficulty: req.body?.difficulty,
+        difficulty: req.body?.difficulty || 'Medium',
+        educationLevel: req.body?.educationLevel || 'All Levels',
         count: Number(req.body?.count) || 5,
         referenceContext: req.body?.referenceContext
       });
@@ -302,18 +327,25 @@ QUALITY CONTROL MANDATES:
     }
   });
 
-  // 2. Extract Questions from Past Paper PDF / Text
+  // 2. Extract Questions from Past Paper PDF / Text (All Ages & Education Levels)
   app.post('/api/extract-pdf-questions', async (req, res) => {
     try {
-      const { fileName = 'past_paper.pdf', fileBase64, mimeType = 'application/pdf', rawText = '' } = req.body;
+      const {
+        fileName = 'past_paper.pdf',
+        fileBase64,
+        mimeType = 'application/pdf',
+        rawText = '',
+        educationLevel = 'All Levels'
+      } = req.body;
       const ai = getGenAI();
 
       if (!ai) {
         console.warn('GEMINI_API_KEY not configured, creating structured template questions from document');
         const fallback = generateProceduralQuestions({
           subject: 'Mathematics',
-          topic: 'Extracted Past Paper Questions',
+          topic: 'Extracted Assessment Questions',
           difficulty: 'Medium',
+          educationLevel,
           count: 5
         }).map(q => ({
           ...q,
@@ -324,21 +356,22 @@ QUALITY CONTROL MANDATES:
         return res.json({ questions: fallback, method: 'fallback_no_api_key' });
       }
 
-      const prompt = `You are an expert UK 11+ Examination OCR and question extraction engine.
-Examine this 11+ past paper document "${fileName}".
+      const prompt = `You are an expert multi-level academic OCR and question extraction engine for FUTURE STARS (serving Primary, KS3, GCSE, A-Levels, University & Adult Functional Skills/Aptitude learners).
+Examine this uploaded exam paper or study document "${fileName}" (Target Education Level hint: ${educationLevel}).
 Extract every identifiable multiple-choice or short question into a structured JSON array.
 If the document is a scanned image or PDF, parse the questions accurately.
 Ensure:
 1. questionText: Clear question prompt
 2. options: Exactly 4 options (A, B, C, D)
 3. correctAnswer: The accurate answer matching one of the options
-4. explanation: Student-friendly reasoning
+4. explanation: Clear, accurate reasoning appropriate to the paper's level
 5. stepByStepSolution: Clear step-by-step working
 6. subject: Exactly one of "English", "Mathematics", "Verbal Reasoning"
 7. topic: Topic or concept being tested
 8. difficulty: "Easy", "Medium", or "Hard"
+9. educationLevel: Best matching stage such as "Primary", "KS3", "GCSE", "A-Level", "Higher-Adult", or "${educationLevel}"
 
-If the document contains only a few questions, extract all of them. If none can be detected, formulate 3 to 5 realistic questions appropriate for the subject topic indicated by the file title.`;
+If the document contains only a few questions, extract all of them. If none can be detected, formulate 3 to 5 realistic questions appropriate for the subject topic and level indicated by the file title.`;
 
       let contentsPayload: any;
 
@@ -371,6 +404,7 @@ If the document contains only a few questions, extract all of them. If none can 
             subject: { type: Type.STRING, enum: ['English', 'Mathematics', 'Verbal Reasoning'] },
             topic: { type: Type.STRING },
             difficulty: { type: Type.STRING, enum: ['Easy', 'Medium', 'Hard'] },
+            educationLevel: { type: Type.STRING }
           },
           required: ['questionText', 'options', 'correctAnswer', 'explanation', 'stepByStepSolution', 'subject', 'topic', 'difficulty']
         }
@@ -381,6 +415,7 @@ If the document contains only a few questions, extract all of them. If none can 
           subject: fileName.toLowerCase().includes('english') ? 'English' : fileName.toLowerCase().includes('verbal') ? 'Verbal Reasoning' : 'Mathematics',
           topic: 'Past Paper Extraction',
           difficulty: 'Medium',
+          educationLevel,
           count: 5
         });
       }
@@ -389,25 +424,26 @@ If the document contains only a few questions, extract all of them. If none can 
         subject: item.subject || 'Mathematics',
         topic: item.topic || 'General Examination',
         difficulty: item.difficulty || 'Medium',
+        educationLevel: item.educationLevel || educationLevel,
         questionText: item.questionText,
         options: Array.isArray(item.options) && item.options.length >= 2 ? item.options : ['Option A', 'Option B', 'Option C', 'Option D'],
         correctAnswer: item.correctAnswer || item.options?.[0] || 'Option A',
-        explanation: item.explanation || 'Verified via past paper key.',
+        explanation: item.explanation || 'Verified via mark scheme.',
         stepByStepSolution: item.stepByStepSolution || item.explanation || '',
         sourceType: 'past_paper',
         sourcePdfName: fileName,
-        approved: false, // Must be reviewed by admin
+        approved: false,
         createdAt: new Date().toISOString()
       }));
 
       return res.json({ questions: structured, method: 'gemini_ocr' });
     } catch (err: any) {
       console.error('Error during PDF OCR extraction:', err);
-      // Fallback questions so the admin is never left stranded
       const fallback = generateProceduralQuestions({
         subject: 'Mathematics',
-        topic: '11+ Paper Extraction (Reviewed)',
+        topic: 'Paper Extraction (Reviewed)',
         difficulty: 'Medium',
+        educationLevel: req.body?.educationLevel || 'All Levels',
         count: 5
       }).map(q => ({
         ...q,
@@ -419,7 +455,6 @@ If the document contains only a few questions, extract all of them. If none can 
     }
   });
 
-  // Vite middleware for development vs static build in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },

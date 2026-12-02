@@ -118,6 +118,7 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isExamSetupOpen, setIsExamSetupOpen] = useState(false);
   const [setupDefaultSubject, setSetupDefaultSubject] = useState<ExamMode>('Mathematics');
+  const [setupDefaultLevel, setSetupDefaultLevel] = useState<string>('All Levels (Mixed Progression)');
 
   // Examination State
   const [activeExam, setActiveExam] = useState<ExamAttempt | null>(null);
@@ -219,13 +220,22 @@ export default function App() {
     candidateName: string,
     subject: ExamMode,
     candidateEmail?: string,
-    schoolLevel?: string
+    schoolLevel?: string,
+    questionCount?: number
   ) => {
     setIsExamSetupOpen(false);
 
-    // Fetch approved pool
+    const isMixed = subject === 'Mixed';
+    const targetCount = questionCount || (isMixed ? 150 : 50);
+    const resolvedLevel = schoolLevel || currentUser?.educationLevel || 'All Levels (Mixed Progression)';
+    const durationMinutes = targetCount <= 15 ? 15 : targetCount >= 100 ? 90 : 40;
+
+    // Fetch approved pool & build adaptive exam for the selected level & question count
     const approvedPool = await getApprovedQuestions(subject);
-    const dynamicQuestions = buildDynamic50Exam(approvedPool, subject, examConfig);
+    const dynamicQuestions = buildDynamic50Exam(approvedPool, subject, examConfig, {
+      schoolLevel: resolvedLevel,
+      totalQuestions: targetCount,
+    });
 
     const isGuest = !currentUser;
     let guestUid = localStorage.getItem('fs_guest_uid');
@@ -240,10 +250,6 @@ export default function App() {
       candidateEmail ||
       `${candidateName.trim().toLowerCase().replace(/\s+/g, '.')}@guest.practice`;
 
-    const isMixed = subject === 'Mixed';
-    const totalQuestions = isMixed ? 150 : 50;
-    const durationMinutes = isMixed ? 90 : 40; // 1 hour 30 minutes for Mixed (150 Qs), 40 minutes for single subject (50 Qs)
-
     const newExam: ExamAttempt = {
       id: `exam-${Date.now()}`,
       studentId,
@@ -251,10 +257,10 @@ export default function App() {
       studentEmail: cleanEmail,
       isRegistered: !isGuest,
       subject,
-      schoolLevel: schoolLevel || 'Primary 11+ Grammar School',
+      schoolLevel: resolvedLevel,
       startTime: new Date().toISOString(),
       durationMinutes,
-      totalQuestions,
+      totalQuestions: dynamicQuestions.length,
       questions: dynamicQuestions,
       studentAnswers: {},
       flaggedQuestions: [],
@@ -314,7 +320,7 @@ export default function App() {
                 />
                 <div className="text-left">
                   <span className="font-extrabold text-lg tracking-tight text-blue-950 dark:text-blue-100 block">FUTURE STARS</span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block">11+ Examination Platform</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block">All-Ages Learning &amp; Assessment</span>
                 </div>
               </button>
 
@@ -400,11 +406,12 @@ export default function App() {
                 id="global-start-exam-header-btn"
                 onClick={() => {
                   setSetupDefaultSubject('Mathematics');
+                  setSetupDefaultLevel(currentUser?.educationLevel || 'All Levels (Mixed Progression)');
                   setIsExamSetupOpen(true);
                 }}
                 className="px-3.5 py-1.5 rounded-lg bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 dark:hover:bg-blue-500 text-white font-bold text-xs shadow-xs transition-colors"
               >
-                New 50-Q Exam
+                New Assessment
               </button>
 
               <div className="flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-slate-800">
@@ -431,13 +438,15 @@ export default function App() {
         {/* Landing View */}
         {currentView === 'landing' && (
           <LandingPage
-            onStartPractising={() => {
+            onStartPractising={(lvl) => {
               setSetupDefaultSubject('Mathematics');
+              setSetupDefaultLevel(lvl || 'All Levels (Mixed Progression)');
               setIsExamSetupOpen(true);
             }}
             onLoginClick={() => setIsAuthModalOpen(true)}
-            onSelectSubject={(subj) => {
+            onSelectSubject={(subj, lvl) => {
               setSetupDefaultSubject(subj);
+              setSetupDefaultLevel(lvl || 'All Levels (Mixed Progression)');
               setIsExamSetupOpen(true);
             }}
             isDarkMode={isDarkMode}
@@ -456,6 +465,7 @@ export default function App() {
               onTabChange={setStudentDashboardTab}
               onStartExam={(mode) => {
                 setSetupDefaultSubject(mode);
+                setSetupDefaultLevel(currentUser?.educationLevel || 'All Levels (Mixed Progression)');
                 setIsExamSetupOpen(true);
               }}
               onViewResult={(ex) => {
@@ -494,6 +504,7 @@ export default function App() {
                   studentName: candidateName,
                   studentEmail: currentUser?.email || 'student@futurestars.edu',
                   subject: 'Mixed',
+                  schoolLevel: currentUser?.educationLevel || 'Targeted Mistake Review',
                   startTime: new Date().toISOString(),
                   durationMinutes: Math.max(15, Math.ceil(count * 0.8)),
                   totalQuestions: count,
@@ -542,6 +553,7 @@ export default function App() {
             exam={selectedResultExam}
             onRetakeExam={() => {
               setSetupDefaultSubject(selectedResultExam.subject);
+              setSetupDefaultLevel(selectedResultExam.schoolLevel || currentUser?.educationLevel || 'All Levels (Mixed Progression)');
               setIsExamSetupOpen(true);
             }}
             onGoToDashboard={() => setCurrentView(currentUser ? 'student_dashboard' : 'landing')}
@@ -555,6 +567,9 @@ export default function App() {
         onClose={() => setIsAuthModalOpen(false)}
         onSuccess={(profile) => {
           setCurrentUser(profile);
+          if (profile.educationLevel) {
+            setSetupDefaultLevel(profile.educationLevel);
+          }
           if (profile.role === 'admin') {
             setCurrentView('admin_dashboard');
           } else {
@@ -570,6 +585,7 @@ export default function App() {
         defaultName={currentUser?.displayName || ''}
         defaultSubject={setupDefaultSubject}
         defaultEmail={currentUser?.email || ''}
+        defaultLevel={setupDefaultLevel}
         isUserLoggedIn={!!currentUser}
         onStartExam={handleStartExamFlow}
       />

@@ -121,14 +121,14 @@ export const ResultView: React.FC<ResultViewProps> = ({
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-800 text-blue-200 text-xs font-bold uppercase tracking-wider mb-4">
               <Award className="w-4 h-4 text-amber-400" />
-              FUTURE STARS • 11+ Examination Official Result
+              FUTURE STARS • Official Academic Assessment Result
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
               {exam.studentName}&apos;s Examination Result
             </h1>
             <p className="mt-2 text-blue-200 text-sm">
-              {exam.subject} Practice • Completed on {new Date(exam.submittedAt || exam.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              {exam.subject} Practice{exam.schoolLevel ? ` • ${exam.schoolLevel}` : ''} • Completed on {new Date(exam.submittedAt || exam.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
 
             <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-left">
@@ -151,14 +151,16 @@ export const ResultView: React.FC<ResultViewProps> = ({
                 <div className="text-3xl font-black text-white mt-1">
                   {timeMinutes}m {timeSeconds}s
                 </div>
-                <div className="text-[10px] text-blue-300 mt-0.5">out of 40 mins</div>
+                <div className="text-[10px] text-blue-300 mt-0.5">
+                  out of {exam.durationMinutes || (exam.totalQuestions >= 100 ? 90 : exam.totalQuestions <= 15 ? 15 : 40)} mins
+                </div>
               </div>
 
               <div className="bg-blue-900/60 border border-blue-800 rounded-2xl p-4">
                 <div className="text-xs text-blue-300 font-semibold uppercase">Performance</div>
                 <div className="text-xl font-black text-emerald-300 mt-2">
                   {(exam.percentage || 0) >= 80 ? 'Distinction' :
-                   (exam.percentage || 0) >= 65 ? 'Grammar Standard' :
+                   (exam.percentage || 0) >= 65 ? 'Merit Standard' :
                    (exam.percentage || 0) >= 50 ? 'Satisfactory' : 'Needs Practice'}
                 </div>
               </div>
@@ -260,7 +262,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                   filterMode === 'all' ? 'bg-white dark:bg-slate-900 text-blue-900 dark:text-blue-400 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                All (50)
+                All ({exam.questions.length})
               </button>
             </div>
           </div>
@@ -271,7 +273,9 @@ export const ResultView: React.FC<ResultViewProps> = ({
               <div className="text-center py-12 text-slate-500 dark:text-slate-400">
                 <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
                 <p className="font-semibold text-slate-800 dark:text-slate-200">No questions found for this filter.</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Excellent job! Select &quot;All&quot; to inspect all 50 questions.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Excellent job! Select &quot;All&quot; to inspect all {exam.questions.length} questions.
+                </p>
               </div>
             ) : (
               filteredQuestions.map(({ q, idx }) => {
@@ -302,8 +306,13 @@ export const ResultView: React.FC<ResultViewProps> = ({
                           {q.subject} • {q.topic}
                         </span>
                         <span className="text-xs font-semibold px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/80 text-purple-900 dark:text-purple-300">
-                          Hard Standard
+                          {q.difficulty || 'Standard'}
                         </span>
+                        {q.educationLevel && (
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-900 dark:text-blue-300">
+                            {q.educationLevel}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-1.5 font-bold text-xs">

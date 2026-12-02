@@ -166,8 +166,13 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
                       {q.topic}
                     </span>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-900 dark:text-purple-300 border border-purple-200 dark:border-purple-800/80">
-                      Hard Standard
+                      {q.difficulty || 'Standard'}
                     </span>
+                    {q.educationLevel && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
+                        {q.educationLevel}
+                      </span>
+                    )}
                   </div>
 
                   <div className="text-[11px] text-slate-400 dark:text-slate-500">

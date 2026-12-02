@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Award, Sparkles, BookOpen, Clock, HelpCircle, Layers } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Award, Layers, MessageCircle } from 'lucide-react';
 import { SCHOOL_LEVEL_QUESTIONS } from '../data/questions/schoolLevelQuestions';
 import { ALL_AQA_QUESTIONS, AQA_MODULAR_SETS } from '../data/questions/aqaQuestions';
 import { Question } from '../types';
 
-export type PracticeLevelType = 'KS3' | 'GCSE' | 'AQA' | 'A-Level';
+export type PracticeLevelType = 'Primary' | 'KS3' | 'GCSE' | 'AQA' | 'A-Level' | 'Higher-Adult';
 
 interface SchoolLevelPracticeModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultLevel?: PracticeLevelType;
   defaultAqaSetId?: string;
-  onBookTutoring?: (level: string) => void;
 }
 
 export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> = ({
@@ -19,14 +18,12 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
   onClose,
   defaultLevel = 'GCSE',
   defaultAqaSetId,
-  onBookTutoring,
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<PracticeLevelType>(defaultLevel);
   const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>(defaultAqaSetId || 'all');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [showExplanation, setShowExplanation] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     if (defaultLevel) {
@@ -35,11 +32,13 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     if (defaultAqaSetId) {
       setSelectedAqaSetId(defaultAqaSetId);
     }
+    setCurrentQuestionIndex(0);
+    setUserAnswers({});
+    setIsSubmitted(false);
   }, [defaultLevel, defaultAqaSetId, isOpen]);
 
   if (!isOpen) return null;
 
-  // Filter questions for the selected level and optional AQA set
   let questions: Question[] = [];
   if (selectedLevel === 'AQA') {
     if (selectedAqaSetId === 'all') {
@@ -49,9 +48,12 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       questions = targetSet ? targetSet.questions : ALL_AQA_QUESTIONS;
     }
   } else {
-    questions = SCHOOL_LEVEL_QUESTIONS.filter((q) =>
-      q.tags?.some((t) => t.toUpperCase().includes(selectedLevel.toUpperCase()))
-    );
+    questions = SCHOOL_LEVEL_QUESTIONS.filter((q) => {
+      if (q.educationLevel && q.educationLevel.toLowerCase() === selectedLevel.toLowerCase()) {
+        return true;
+      }
+      return q.tags?.some((t) => t.toUpperCase().includes(selectedLevel.toUpperCase()));
+    });
   }
 
   const activeQuestion = questions[currentQuestionIndex] || questions[0];
@@ -64,14 +66,9 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     }));
   };
 
-  const toggleExplanation = (idx: number) => {
-    setShowExplanation((prev) => ({ ...prev, [idx]: !prev[idx] }));
-  };
-
   const handleReset = () => {
     setUserAnswers({});
     setIsSubmitted(false);
-    setShowExplanation({});
     setCurrentQuestionIndex(0);
   };
 
@@ -86,7 +83,6 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     handleReset();
   };
 
-  // Calculate score
   let score = 0;
   if (questions.length > 0) {
     questions.forEach((q, idx) => {
@@ -96,18 +92,22 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     });
   }
   const percentage = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
-
   const totalAqaCount = ALL_AQA_QUESTIONS.length;
 
   const levelInfo = {
+    Primary: {
+      title: 'Early Years & Primary Diagnostic Checkpoint (Ages 4–11)',
+      standards: 'EYFS, Key Stage 1, Key Stage 2 SATs & Optional 11+ Foundations',
+      badge: 'Primary Foundations',
+    },
     KS3: {
-      title: 'Key Stage 3 Secondary Diagnostic Checkpoint (Years 7–9)',
-      standards: 'AQA & Edexcel Secondary Framework • Baseline Banding',
+      title: 'Key Stage 3 Secondary Diagnostic Checkpoint (Ages 11–14)',
+      standards: 'Years 7–9 • Secondary Maths, English & Scientific Reasoning',
       badge: 'Secondary KS3',
     },
     GCSE: {
-      title: 'GCSE Mini-Mock Challenge (Years 10–11)',
-      standards: 'AQA 8300 / Edexcel 1MA1 • Target Grades 7, 8 & 9',
+      title: 'GCSE & High School Mini-Mock Challenge (Ages 14–16)',
+      standards: 'AQA 8300 / Edexcel 1MA1 / OCR • Grades 4–9 Practice',
       badge: 'GCSE 9–1 Tier',
     },
     AQA: {
@@ -116,11 +116,20 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       badge: 'AQA 8300 Modular',
     },
     'A-Level': {
-      title: 'Sixth Form / A-Level Pure Mathematics & Admissions',
-      standards: 'AQA 7357 / Edexcel 9MA0 • STEP / MAT Aligned',
-      badge: 'GCE Advanced Level',
+      title: 'Sixth Form, College & A-Level Diagnostic (Ages 16–18)',
+      standards: 'AQA 7357 / Edexcel 9MA0 / Literature & University Admissions',
+      badge: 'Sixth Form & A-Level',
+    },
+    'Higher-Adult': {
+      title: 'Higher Education, Adult & Career Aptitude Diagnostic (Ages 18+)',
+      standards: 'University Bridging, Functional Skills L2, Financial Numeracy & GMAT/SHL Reasoning',
+      badge: 'Higher Ed & Adult 18+',
     },
   }[selectedLevel];
+
+  const whatsappUrl = `https://wa.me/2347062712735?text=${encodeURIComponent(
+    `Hello FUTURE STARS, I just completed the ${levelInfo.badge} diagnostic (${percentage}%) and would like to inquire about 1-on-1 tutoring.`
+  )}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
@@ -132,12 +141,12 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
               <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
                 {levelInfo.badge}
               </span>
-              <span className="text-xs text-slate-400 font-medium">British Curriculum Diagnostic</span>
+              <span className="text-xs text-slate-400 font-medium">All-Ages Diagnostic & Practice</span>
             </div>
 
             <button
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-lg font-bold"
+              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-lg font-bold cursor-pointer"
               aria-label="Close"
             >
               ✕
@@ -149,7 +158,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
 
           {/* Level Switcher Buttons inside the modal */}
           <div className="mt-4 flex items-center gap-2 flex-wrap">
-            {(['KS3', 'GCSE', 'AQA', 'A-Level'] as const).map((lvl) => (
+            {(['Primary', 'KS3', 'GCSE', 'AQA', 'A-Level', 'Higher-Adult'] as const).map((lvl) => (
               <button
                 key={lvl}
                 onClick={() => handleLevelChange(lvl)}
@@ -159,13 +168,17 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
-                {lvl === 'KS3'
-                  ? 'Key Stage 3 (Y7–9)'
+                {lvl === 'Primary'
+                  ? 'Primary (4–11)'
+                  : lvl === 'KS3'
+                  ? 'KS3 (11–14)'
                   : lvl === 'GCSE'
-                  ? 'GCSE (Y10–11)'
+                  ? 'GCSE (14–16)'
                   : lvl === 'AQA'
                   ? `AQA 8300 (${totalAqaCount} Qs)`
-                  : 'A-Levels (Y12–13)'}
+                  : lvl === 'A-Level'
+                  ? 'A-Levels (16–18)'
+                  : 'Higher & Adult (18+)'}
               </button>
             ))}
           </div>
@@ -215,7 +228,6 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
           {!isSubmitted ? (
             <>
-              {/* Question Navigation Numbers */}
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Question {currentQuestionIndex + 1} of {questions.length}
@@ -243,7 +255,6 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                 </div>
               </div>
 
-              {/* Active Question Display */}
               {activeQuestion ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
@@ -251,7 +262,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                       {activeQuestion.topic}
                     </span>
                     <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {activeQuestion.subject} • AQA Specification
+                      {activeQuestion.subject} • {activeQuestion.difficulty || 'Standard'}
                     </span>
                   </div>
 
@@ -259,7 +270,6 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                     {activeQuestion.questionText}
                   </p>
 
-                  {/* 4 Distinct Multiple-Choice Options */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     {activeQuestion.options.map((opt, oidx) => {
                       const isSelected = userAnswers[currentQuestionIndex] === opt;
@@ -292,7 +302,6 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
               ) : null}
             </>
           ) : (
-            /* Results & Step-by-Step Review */
             <div className="space-y-6">
               <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white text-center">
                 <div className="w-12 h-12 rounded-full bg-white/20 text-white flex items-center justify-center mx-auto mb-3">
@@ -303,25 +312,25 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                 <p className="text-sm text-blue-200 mt-1">
                   You answered {score} out of {questions.length} questions correctly.
                 </p>
-                <div className="mt-4 flex items-center justify-center gap-3">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                   <button
                     onClick={handleReset}
                     className="px-4 py-2 rounded-xl bg-white text-blue-950 text-xs font-bold hover:bg-blue-50 transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Retake Diagnostic
                   </button>
-                  {onBookTutoring && (
-                    <button
-                      onClick={() => onBookTutoring(selectedLevel)}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      Book 1-on-1 Tutoring for {selectedLevel}
-                    </button>
-                  )}
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Book 1-on-1 Tutoring ({selectedLevel})
+                  </a>
                 </div>
               </div>
 
-              {/* In-Depth Explanations for all questions */}
               <div className="space-y-4">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Question Review & Mark Scheme Solutions

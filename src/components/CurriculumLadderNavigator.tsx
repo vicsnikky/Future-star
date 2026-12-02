@@ -4,35 +4,31 @@ import {
   BookOpen,
   ArrowRight,
   CheckCircle2,
-  HelpCircle,
   Sparkles,
   Layers,
   Table,
   ChevronRight,
-  ChevronDown,
   Calendar,
   Award,
   Globe2,
   Compass,
-  Check,
   MessageCircle
 } from 'lucide-react';
-import { CURRICULUM_STAGES, CurriculumStage } from '../data/curriculumStages';
+import { CURRICULUM_STAGES } from '../data/curriculumStages';
 import { ExamMode } from '../types';
+import { PracticeLevelType } from './SchoolLevelPracticeModal';
 
 interface CurriculumLadderNavigatorProps {
-  onSelectSubject: (mode: ExamMode) => void;
-  onStartPractising: () => void;
+  onSelectSubject: (mode: ExamMode, level?: string) => void;
+  onStartPractising: (level?: string) => void;
   onRegisterClick: () => void;
   selectedStageId?: string;
   onStageChange?: (stageId: string) => void;
-  onOpenDiagnostic?: (level: 'KS3' | 'GCSE' | 'A-Level' | 'AQA') => void;
+  onOpenDiagnostic?: (level: PracticeLevelType) => void;
 }
 
 export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps> = ({
   onSelectSubject,
-  onStartPractising,
-  onRegisterClick,
   selectedStageId,
   onStageChange,
   onOpenDiagnostic,
@@ -57,6 +53,10 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
     setRevealedSolutions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const whatsappStageUrl = `https://wa.me/2347062712735?text=${encodeURIComponent(
+    `Hello FUTURE STARS, I would like to inquire about 1-on-1 tuition and exam support for ${activeStage.name} (${activeStage.ageRange}).`
+  )}`;
+
   return (
     <section id="curriculum-ladder-section" className="py-16 sm:py-20 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -65,22 +65,22 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950/80 text-blue-900 dark:text-blue-300 text-xs font-bold uppercase tracking-wider mb-3">
               <GraduationCap className="w-4 h-4 text-blue-700 dark:text-blue-400" />
-              UK National Curriculum & Academic Progression Ladder
+              All Ages & Lifelong Education Progression Ladder
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              Explore Every Stage: Primary to University Entrance
+              Every Stage from Early Years to University & Adult Learning
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Navigate seamlessly through all 5 tiers of the British National Curriculum. Prepare for statutory KS2 SATs, selective 11+ grammar entrance, Key Stage 3 checkpoints, GCSEs (AQA, Edexcel, OCR), and Sixth Form AS/A-Levels leading to university matriculation.
+              Navigate across all 5 learning stages: Early Years & Primary (Ages 4–11), Key Stage 3 (11–14), GCSE & High School (14–16), Sixth Form & A-Levels (16–18), and Higher Education, Functional Skills & Adult Career Aptitude (18+).
             </p>
           </div>
 
-          {/* View Mode Switcher (Detailed Explorer vs. Comparison Matrix Table) */}
+          {/* View Mode Switcher */}
           <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs shrink-0">
             <button
               id="curriculum-view-cards-btn"
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === 'cards'
                   ? 'bg-blue-900 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -92,7 +92,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
             <button
               id="curriculum-view-table-btn"
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-blue-900 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -163,7 +163,6 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
         {/* View Mode 1: Detailed Stage Card & Explorer */}
         {viewMode === 'cards' && (
           <div ref={detailsRef} className="space-y-6">
-            {/* Active Stage Hero Banner */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-700">
                 <div className="space-y-2">
@@ -172,10 +171,10 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                       Stage {activeStage.stageNumber}: {activeStage.ukStageName}
                     </span>
                     <span className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 text-xs font-bold border border-amber-300/40">
-                      Typical Age: {activeStage.ageRange}
+                      Age Bracket: {activeStage.ageRange}
                     </span>
                     <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold">
-                      UK Years: {activeStage.ukYears}
+                      {activeStage.ukYears}
                     </span>
                   </div>
 
@@ -190,143 +189,63 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
 
                 {/* Primary Action Buttons & Stage Tutoring */}
                 <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5">
-                  {activeStage.id === 'primary-education' ? (
-                    <>
+                  <button
+                    id="stage-active-action-btn"
+                    onClick={() =>
+                      onOpenDiagnostic
+                        ? onOpenDiagnostic(activeStage.callToAction.diagnosticLevel)
+                        : onSelectSubject('Mathematics', activeStage.callToAction.examSetupLevel)
+                    }
+                    className="px-6 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    {activeStage.callToAction.label}
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      onSelectSubject(
+                        activeStage.id === 'primary-education' ? 'Mixed' : 'Mathematics',
+                        activeStage.callToAction.examSetupLevel
+                      )
+                    }
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <span>Start Timed Mock Exam ({activeStage.ageRange})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    {(['Mathematics', 'English', 'Verbal Reasoning'] as ExamMode[]).map((subj) => (
                       <button
-                        id="stage-active-action-btn"
-                        onClick={() => onSelectSubject('Mixed')}
-                        className="px-6 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+                        key={subj}
+                        onClick={() => onSelectSubject(subj, activeStage.callToAction.examSetupLevel)}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-[11px] font-bold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
                       >
-                        Start 150-Q 11+ Mock Exam
-                        <ArrowRight className="w-4 h-4" />
+                        {subj === 'Verbal Reasoning' ? 'Reasoning' : subj}
                       </button>
+                    ))}
+                  </div>
 
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <button
-                          onClick={() => onSelectSubject('Mathematics')}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                        >
-                          Maths 50Q
-                        </button>
-                        <button
-                          onClick={() => onSelectSubject('English')}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                        >
-                          English 50Q
-                        </button>
-                        <button
-                          onClick={() => onSelectSubject('Verbal Reasoning')}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                        >
-                          VR 50Q
-                        </button>
-                      </div>
-
-                      <a
-                        href="https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%2011%2B%20Grammar%20School%20Entrance%20one-on-one%20tutorials%20for%20my%20child."
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                        title="Inquire about 11+ Grammar School Tutoring"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Book 11+ 1-on-1 Tutorial</span>
-                      </a>
-                    </>
-                  ) : activeStage.id === 'junior-secondary' ? (
-                    <>
-                      <button
-                        onClick={() => onOpenDiagnostic ? onOpenDiagnostic('KS3') : onSelectSubject('Mathematics')}
-                        className="px-6 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-400" />
-                        Take KS3 Diagnostic Quiz
-                      </button>
-
-                      <button
-                        onClick={() => onSelectSubject('Mathematics')}
-                        className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                      >
-                        Start 50-Q KS3 Maths Exam
-                      </button>
-
-                      <a
-                        href="https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%20Key%20Stage%203%20(Years%207-9)%20one-on-one%20tutorials%20for%20my%20child."
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                        title="Inquire about KS3 Tutoring"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Book KS3 1-on-1 Tutorial</span>
-                      </a>
-                    </>
-                  ) : activeStage.id === 'senior-secondary-ks4' ? (
-                    <>
-                      <button
-                        onClick={() => onOpenDiagnostic ? onOpenDiagnostic('GCSE') : onSelectSubject('Mathematics')}
-                        className="px-6 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-400" />
-                        Start GCSE Mini-Mock (AQA / Edexcel)
-                      </button>
-
-                      <button
-                        onClick={() => onSelectSubject('Mathematics')}
-                        className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                      >
-                        Start 50-Q GCSE Higher Maths
-                      </button>
-
-                      <a
-                        href="https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%20GCSE%20(AQA%2FEdexcel)%20one-on-one%20tutorials%20for%20my%20child."
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                        title="Inquire about GCSE Tutoring"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Book GCSE 1-on-1 Tutorial</span>
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => onOpenDiagnostic ? onOpenDiagnostic('A-Level') : onSelectSubject('Mathematics')}
-                        className="px-6 py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-400" />
-                        Start A-Level Pure Maths Diagnostic
-                      </button>
-
-                      <button
-                        onClick={() => onSelectSubject('Mathematics')}
-                        className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold text-slate-800 dark:text-slate-200 transition-colors"
-                      >
-                        Start 50-Q Advanced Pure Maths
-                      </button>
-
-                      <a
-                        href="https://wa.me/2347062712735?text=Hello%20FUTURE%20STARS%2C%20I%20would%20like%20to%20inquire%20about%20A-Level%20and%20University%20Admissions%20tutorials."
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                        title="Inquire about A-Level Tutoring"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Book A-Level 1-on-1 Tutorial</span>
-                      </a>
-                    </>
-                  )}
+                  <a
+                    href={whatsappStageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    title={`Inquire about ${activeStage.name} 1-on-1 Tutoring`}
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Book 1-on-1 Tutorial</span>
+                  </a>
                 </div>
               </div>
 
-              {/* British Curriculum Qualification & Exam Boards Banner */}
+              {/* Qualification & Exam Boards Banner */}
               <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-400 mb-1.5">
                     <Globe2 className="w-3.5 h-3.5" />
-                    National Qualification & Benchmark Award
+                    Qualification & Benchmark Award
                   </div>
                   <div className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
                     {activeStage.benchmarkQualifications.primaryAward}
@@ -339,13 +258,13 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                 <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/50">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-400 mb-1.5">
                     <Award className="w-3.5 h-3.5" />
-                    Official UK Examination Boards
+                    Recognised Boards & Assessment Standards
                   </div>
                   <div className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">
                     {activeStage.examBoards}
                   </div>
                   <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                    Accredited awarding bodies and assessment providers across the United Kingdom.
+                    Aligned with accredited national curriculum, college, and adult professional standards.
                   </div>
                 </div>
               </div>
@@ -392,7 +311,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
                     <Calendar className="w-4 h-4 text-blue-900 dark:text-blue-400" />
-                    Key Academic Progression Milestones
+                    Key Learning & Progression Milestones
                   </h4>
                   <ul className="space-y-2">
                     {activeStage.keyMilestones.map((m, midx) => (
@@ -415,12 +334,12 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                 </div>
               </div>
 
-              {/* Sample Authentic Questions for this Stage */}
+              {/* Sample Questions */}
               <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-500" />
-                    Authentic Stage Sample Questions
+                    Stage Sample Questions
                   </h4>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
                     Try solving before checking explanation
@@ -488,17 +407,17 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
           </div>
         )}
 
-        {/* View Mode 2: Comprehensive Progression Matrix Table */}
+        {/* View Mode 2: Comparative Matrix Table */}
         {viewMode === 'table' && (
           <div className="overflow-x-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
                   <th className="p-4 font-black">Stage</th>
-                  <th className="p-4 font-black">Age</th>
-                  <th className="p-4 font-black">UK Key Stage & Years</th>
+                  <th className="p-4 font-black">Age Bracket</th>
+                  <th className="p-4 font-black">Level & Years</th>
                   <th className="p-4 font-black">Primary Qualification / Benchmark</th>
-                  <th className="p-4 font-black">Official UK Exam Boards</th>
+                  <th className="p-4 font-black">Exam Boards / Standards</th>
                   <th className="p-4 font-black">Action</th>
                 </tr>
               </thead>
@@ -536,7 +455,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                           handleStageSelect(st.id);
                           setViewMode('cards');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold text-xs hover:bg-blue-800 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold text-xs hover:bg-blue-800 transition-colors cursor-pointer"
                       >
                         Explore Stage
                       </button>

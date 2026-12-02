@@ -23,8 +23,8 @@ const CONFIG_COLLECTION = 'system_config';
 
 export const DEFAULT_PAST_PAPERS: PdfDocument[] = [
   {
-    id: 'pdf-gl-maths-2024',
-    name: 'GL_Assessment_11Plus_Mathematics_Sample_Paper_2024.pdf',
+    id: 'pdf-ks2-primary-maths-2025',
+    name: 'Primary_KS2_Mathematics_Foundations_Paper_2025.pdf',
     size: 482000,
     uploadedAt: '2026-09-15T10:00:00.000Z',
     extractedCount: 50,
@@ -32,8 +32,8 @@ export const DEFAULT_PAST_PAPERS: PdfDocument[] = [
     status: 'processed'
   },
   {
-    id: 'pdf-csse-english-2023',
-    name: 'CSSE_Essex_11Plus_English_Comprehension_Paper_2023.pdf',
+    id: 'pdf-gcse-aqa-maths-2025',
+    name: 'AQA_GCSE_Higher_Mathematics_Full_Assessment_2025.pdf',
     size: 512000,
     uploadedAt: '2026-09-16T14:30:00.000Z',
     extractedCount: 50,
@@ -41,8 +41,8 @@ export const DEFAULT_PAST_PAPERS: PdfDocument[] = [
     status: 'processed'
   },
   {
-    id: 'pdf-bexley-verbal-2024',
-    name: 'Bexley_Grammar_Verbal_Reasoning_Full_Practice_2024.pdf',
+    id: 'pdf-alevel-adult-aptitude-2025',
+    name: 'ALevel_And_University_Reasoning_Aptitude_Pack_2025.pdf',
     size: 438000,
     uploadedAt: '2026-09-17T09:15:00.000Z',
     extractedCount: 50,
@@ -61,14 +61,14 @@ export async function ensureSeedQuestionsLoaded(): Promise<number> {
   }
 }
 
-// 2. Fetch all approved questions for exams (Combining 490+ curated bank with Firestore)
+// 2. Fetch all approved questions for exams (Combining curated multi-level bank with Firestore)
 export async function getApprovedQuestions(subject?: string): Promise<Question[]> {
   const questionMap = new Map<string, Question>();
 
   // Load curated questions
   for (const q of SEED_QUESTIONS) {
     if (!subject || subject === 'Mixed' || q.subject === subject) {
-      const sanitized = sanitizeQuestion({ ...q, difficulty: 'Hard' });
+      const sanitized = sanitizeQuestion({ ...q, difficulty: q.difficulty || 'Medium' });
       questionMap.set(normalizeQuestionText(sanitized.questionText), sanitized);
     }
   }
@@ -91,7 +91,7 @@ export async function getApprovedQuestions(subject?: string): Promise<Question[]
     const snap = await getDocs(qRef);
     snap.forEach((docSnap) => {
       const data = docSnap.data() as Question;
-      const sanitized = sanitizeQuestion({ ...data, id: docSnap.id, difficulty: 'Hard' });
+      const sanitized = sanitizeQuestion({ ...data, id: docSnap.id, difficulty: data.difficulty || 'Medium' });
       questionMap.set(normalizeQuestionText(sanitized.questionText), sanitized);
     });
   } catch (err) {
@@ -101,12 +101,12 @@ export async function getApprovedQuestions(subject?: string): Promise<Question[]
   return Array.from(questionMap.values());
 }
 
-// 3. Fetch all questions for Admin review (combining curated 490+ and custom/PDF-extracted)
+// 3. Fetch all questions for Admin review (combining curated and custom/PDF-extracted)
 export async function getAllQuestionsForAdmin(): Promise<Question[]> {
   const questionMap = new Map<string, Question>();
 
   for (const q of SEED_QUESTIONS) {
-    const sanitized = sanitizeQuestion({ ...q, difficulty: 'Hard' });
+    const sanitized = sanitizeQuestion({ ...q, difficulty: q.difficulty || 'Medium' });
     questionMap.set(normalizeQuestionText(sanitized.questionText), sanitized);
   }
 
@@ -114,7 +114,7 @@ export async function getAllQuestionsForAdmin(): Promise<Question[]> {
     const snap = await getDocs(collection(db, QUESTIONS_COLLECTION));
     snap.forEach((docSnap) => {
       const data = docSnap.data() as Question;
-      const sanitized = sanitizeQuestion({ ...data, id: docSnap.id, difficulty: 'Hard' });
+      const sanitized = sanitizeQuestion({ ...data, id: docSnap.id, difficulty: data.difficulty || 'Medium' });
       questionMap.set(normalizeQuestionText(sanitized.questionText), sanitized);
     });
   } catch (error) {

@@ -55,6 +55,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [filterSubject, setFilterSubject] = useState<string>('All');
   const [filterStatus, setFilterStatus] = useState<'all' | 'approved' | 'pending'>('all');
   const [filterSource, setFilterSource] = useState<'all' | 'past_paper' | 'curated_seed' | 'ai_generated'>('all');
+  const [filterEducationLevel, setFilterEducationLevel] = useState<string>('all');
   const [filterPdf, setFilterPdf] = useState<string>('all');
 
   // AI Generator Form with UK Curriculum Category Multi-Selection
@@ -65,7 +66,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     'Fractions, Decimals & Percentages',
     'Ratio & Proportion'
   ]);
-  const [aiDifficulty] = useState<DifficultyLevel>('Hard');
+  const [aiDifficulty, setAiDifficulty] = useState<DifficultyLevel>('Medium');
+  const [aiEducationLevel, setAiEducationLevel] = useState<string>('All Levels');
   const [aiCount, setAiCount] = useState<number>(6);
   const [aiGenerating, setAiGenerating] = useState(false);
   const [aiGeneratedPreview, setAiGeneratedPreview] = useState<Omit<Question, 'id'>[]>([]);
@@ -134,8 +136,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     const matchesSource = filterSource === 'all' || q.sourceType === filterSource;
     const matchesPdf = filterPdf === 'all' || q.sourcePdfName === filterPdf;
+    const matchesLevel =
+      filterEducationLevel === 'all' ||
+      (q.educationLevel || 'All Levels').toLowerCase().includes(filterEducationLevel.toLowerCase());
 
-    return matchesSearch && matchesSubject && matchesStatus && matchesSource && matchesPdf;
+    return matchesSearch && matchesSubject && matchesStatus && matchesSource && matchesPdf && matchesLevel;
   });
 
   // Action Handlers
@@ -160,7 +165,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleRunAiGenerator = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedCategories.length === 0 && !aiTopic.trim()) {
-      setAiError('Please select at least one UK curriculum category or enter a topic.');
+      setAiError('Please select at least one curriculum category or enter a topic.');
       return;
     }
 
@@ -172,6 +177,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         topic: aiTopic.trim() || (selectedCategories[0] ?? 'General Practice'),
         categories: selectedCategories.length > 0 ? selectedCategories : [aiTopic.trim()],
         difficulty: aiDifficulty,
+        educationLevel: aiEducationLevel,
         count: aiCount,
       });
       setAiGeneratedPreview(generated);
@@ -227,6 +233,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             fileName: file.name,
             fileBase64: base64Data,
             mimeType: file.type || 'application/pdf',
+            educationLevel: aiEducationLevel,
           });
 
           setExtractedPreview(extracted);
@@ -291,12 +298,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           />
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <span>FUTURE STARS 11+</span>
+              <span>FUTURE STARS • ALL AGES</span>
               <span className="text-[10px] bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded font-mono">ADMIN</span>
             </div>
-            <h1 className="text-2xl font-black mt-1">Question Bank & Curriculum Control</h1>
+            <h1 className="text-2xl font-black mt-1">Question Bank &amp; Curriculum Control</h1>
             <p className="text-xs text-slate-400 mt-1">
-              Manage approved 11+ questions, review OCR extractions from past paper PDFs, and generate new questions with AI.
+              Manage approved questions across Primary, KS3, GCSE, A-Level &amp; Adult tiers, review PDF extractions, and author new assessments with AI.
             </p>
           </div>
         </div>
@@ -415,12 +422,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </select>
 
               <select
+                value={filterEducationLevel}
+                onChange={e => setFilterEducationLevel(e.target.value)}
+                className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white"
+              >
+                <option value="all">All Levels</option>
+                <option value="Primary">Primary (Ages 4–11)</option>
+                <option value="KS3">Key Stage 3 (Ages 11–14)</option>
+                <option value="GCSE">GCSE &amp; High School (Ages 14–16)</option>
+                <option value="A-Level">Sixth Form &amp; A-Levels (Ages 16–18)</option>
+                <option value="Higher-Adult">Higher Ed &amp; Adult (18+)</option>
+              </select>
+
+              <select
                 value={filterStatus}
                 onChange={e => setFilterStatus(e.target.value as any)}
                 className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white"
               >
                 <option value="all">All Approval Status</option>
-                <option value="approved">Approved for Students</option>
+                <option value="approved">Approved for Learners</option>
                 <option value="pending">Pending Approval</option>
               </select>
             </div>
@@ -457,7 +477,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </button>
                 )}
                 <span className="text-slate-400 ml-auto">
-                  Showing {filteredQuestions.length} questions (All Hard Grammar Standard)
+                  Showing {filteredQuestions.length} questions across active stages
                 </span>
               </div>
             )}
@@ -469,10 +489,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <table className="w-full text-left text-sm">
                 <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-4 py-3">Subject & Topic</th>
+                    <th className="px-4 py-3">Subject &amp; Topic</th>
                     <th className="px-4 py-3">Question</th>
                     <th className="px-4 py-3">Correct Answer</th>
-                    <th className="px-4 py-3">Source & PDF Origin</th>
+                    <th className="px-4 py-3">Source &amp; PDF Origin</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
@@ -482,7 +502,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <tr key={q.id} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="font-bold text-slate-900 block">{q.subject}</span>
-                        <span className="text-slate-500">{q.topic} • <span className="font-semibold text-purple-700">Hard</span></span>
+                        <span className="text-slate-500">
+                          {q.topic} • <span className="font-semibold text-purple-700">{q.difficulty || 'Medium'}</span>
+                          {q.educationLevel ? ` • ${q.educationLevel}` : ''}
+                        </span>
                       </td>
                       <td className="px-4 py-3 max-w-md">
                         <span className="font-medium text-slate-800 line-clamp-2">{q.questionText}</span>
@@ -566,20 +589,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div>
                 <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-amber-500" />
-                  Generate Original 11+ Examination Questions
+                  Generate Original All-Ages Examination Questions
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Select one or more official UK Curriculum categories below. AI generates authentic GL & CEM grammar school entrance questions matching these domains.
+                  Select an education level, difficulty tier, and curriculum topics. AI generates calibrated questions for learners from Primary to Higher Ed &amp; Adult aptitude.
                 </p>
               </div>
               <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 shrink-0 self-start sm:self-auto">
-                UK 11+ Curriculum Aligned
+                All-Ages Curriculum Aligned
               </span>
             </div>
 
             <form onSubmit={handleRunAiGenerator} className="space-y-5">
-              {/* Top Row Controls: Subject, Quantity & Difficulty */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Top Row Controls: Subject, Education Level, Quantity & Difficulty */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Subject Area</label>
                   <select
@@ -590,6 +613,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="Mathematics">Mathematics</option>
                     <option value="English">English</option>
                     <option value="Verbal Reasoning">Verbal Reasoning</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Education Level</label>
+                  <select
+                    value={aiEducationLevel}
+                    onChange={e => setAiEducationLevel(e.target.value)}
+                    className="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white shadow-2xs focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Primary">Primary (Ages 4–11)</option>
+                    <option value="KS3">Key Stage 3 (Ages 11–14)</option>
+                    <option value="GCSE">GCSE &amp; High School (Ages 14–16)</option>
+                    <option value="A-Level">Sixth Form &amp; A-Levels (Ages 16–18)</option>
+                    <option value="Higher-Adult">Higher Ed &amp; Adult (18+)</option>
+                    <option value="All Levels">All Levels Combined</option>
                   </select>
                 </div>
 
@@ -622,11 +661,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Standard & Difficulty</label>
-                  <div className="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-purple-200 bg-purple-50 text-purple-900 flex items-center justify-between">
-                    <span>Hard (Grammar School Standard)</span>
-                    <span className="text-[10px] uppercase font-bold bg-purple-200/80 text-purple-950 px-1.5 py-0.5 rounded">Fixed</span>
-                  </div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Difficulty Tier</label>
+                  <select
+                    value={aiDifficulty}
+                    onChange={e => setAiDifficulty(e.target.value as DifficultyLevel)}
+                    className="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-purple-200 bg-purple-50 text-purple-900 shadow-2xs focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="Easy">Easy (Foundation)</option>
+                    <option value="Medium">Medium (Core)</option>
+                    <option value="Hard">Hard (Honours / Stretch)</option>
+                  </select>
                 </div>
               </div>
 
@@ -846,11 +890,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
             <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
               <UploadCloud className="w-5 h-5 text-blue-600" />
-              Upload 11+ Past Question Papers (PDF)
+              Upload Past Question Papers &amp; Worksheets (PDF)
             </h2>
-            <p className="text-xs text-slate-500 mb-6">
-              Upload selectable or scanned PDF past papers. The AI extracts question texts, options, and answer keys. Extracted questions remain in pending status until reviewed and approved.
+            <p className="text-xs text-slate-500 mb-4">
+              Upload selectable or scanned PDF past papers across any stage (Primary, KS3, GCSE, A-Level, or Adult Aptitude). Extracted questions remain in pending status until reviewed and approved.
             </p>
+
+            <div className="mb-4 max-w-xs">
+              <label className="block text-xs font-bold text-slate-700 mb-1">Target Education Level Tag</label>
+              <select
+                value={aiEducationLevel}
+                onChange={e => setAiEducationLevel(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white"
+              >
+                <option value="Primary">Primary (Ages 4–11)</option>
+                <option value="KS3">Key Stage 3 (Ages 11–14)</option>
+                <option value="GCSE">GCSE &amp; High School (Ages 14–16)</option>
+                <option value="A-Level">Sixth Form &amp; A-Levels (Ages 16–18)</option>
+                <option value="Higher-Adult">Higher Ed &amp; Adult (18+)</option>
+                <option value="All Levels">All Levels Combined</option>
+              </select>
+            </div>
 
             <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors">
               <input
@@ -879,7 +939,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {pdfUploading && (
               <div className="mt-4 p-4 rounded-xl bg-blue-50 text-blue-900 text-xs flex items-center gap-3">
                 <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                <span>Processing & extracting 11+ questions from {currentPdfName}...</span>
+                <span>Processing &amp; extracting questions from {currentPdfName}...</span>
               </div>
             )}
 
@@ -1056,13 +1116,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
           <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-lg text-slate-900">Edit 11+ Question</h3>
+              <h3 className="font-bold text-lg text-slate-900">Edit Question</h3>
               <button
                 onClick={() => setEditingQuestion(null)}
                 className="text-slate-400 hover:text-slate-600"
               >
                 ✕
               </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Difficulty</label>
+                <select
+                  value={editingQuestion.difficulty || 'Medium'}
+                  onChange={e => setEditingQuestion({ ...editingQuestion, difficulty: e.target.value as DifficultyLevel })}
+                  className="w-full p-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white"
+                >
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Education Level</label>
+                <select
+                  value={editingQuestion.educationLevel || 'All Levels'}
+                  onChange={e => setEditingQuestion({ ...editingQuestion, educationLevel: e.target.value })}
+                  className="w-full p-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white"
+                >
+                  <option value="Primary">Primary (Ages 4–11)</option>
+                  <option value="KS3">Key Stage 3 (Ages 11–14)</option>
+                  <option value="GCSE">GCSE &amp; High School (Ages 14–16)</option>
+                  <option value="A-Level">Sixth Form &amp; A-Levels (Ages 16–18)</option>
+                  <option value="Higher-Adult">Higher Ed &amp; Adult (18+)</option>
+                  <option value="All Levels">All Levels Combined</option>
+                </select>
+              </div>
             </div>
 
             <div>

@@ -56,9 +56,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     ? Math.round(examHistory.reduce((acc, curr) => acc + (curr.percentage || 0), 0) / completedCount)
     : 0;
 
-  const highestScore = completedCount > 0
-    ? Math.max(...examHistory.map(e => e.score || 0))
-    : 0;
+  const bestAttempt = completedCount > 0
+    ? examHistory.reduce((best, curr) => ((curr.percentage || 0) >= (best.percentage || 0) ? curr : best), examHistory[0])
+    : null;
 
   const recentExam = examHistory[0];
 
@@ -90,13 +90,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-800 text-blue-200 text-xs font-bold uppercase tracking-wider mb-4">
-            Candidate Portal
+            Learner Portal {user.educationLevel ? `• ${user.educationLevel}` : ''}
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
             Welcome, {user.displayName}!
           </h1>
           <p className="mt-3 text-blue-100 text-base leading-relaxed">
-            Ready to test your knowledge under real UK 11+ conditions? Complete a 50-question timed examination or review your past attempts.
+            Ready to test your knowledge across any stage from Primary to Higher Education? Complete a timed assessment or review your past attempts.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -106,7 +106,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               className="px-5 py-3 rounded-xl bg-white text-blue-950 font-bold text-sm hover:bg-blue-50 shadow-xs flex items-center gap-2 transition-all"
             >
               <Play className="w-4 h-4 fill-blue-950" />
-              Start Maths (50 Qs)
+              Start Maths Exam
             </button>
             <button
               id="student-dash-start-mixed-btn"
@@ -149,7 +149,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
           <div className="text-3xl font-black text-slate-900 dark:text-slate-100 mt-2">{completedCount}</div>
           <div className="text-xs text-slate-400 mt-1 flex items-center justify-between">
-            <span>Timed 40-min exams</span>
+            <span>Timed assessments</span>
             <span className="text-[10px] text-blue-700 dark:text-blue-400 font-semibold group-hover:underline">Analytics &rarr;</span>
           </div>
         </div>
@@ -176,9 +176,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             <Award className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-3xl font-black text-slate-900 dark:text-slate-100 mt-2">
-            {highestScore} <span className="text-sm font-normal text-slate-400">/ 50</span>
+            {bestAttempt ? `${bestAttempt.percentage || 0}%` : '0%'}
           </div>
-          <div className="text-xs text-slate-400 mt-1">Personal record</div>
+          <div className="text-xs text-slate-400 mt-1">
+            {bestAttempt ? `${bestAttempt.score} / ${bestAttempt.totalQuestions} (${bestAttempt.subject})` : 'Personal record'}
+          </div>
         </div>
 
         <div
@@ -329,7 +331,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           <div className="text-center py-10 text-slate-500 dark:text-slate-400">
             <BookOpen className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="font-medium text-slate-700 dark:text-slate-300">No examination attempts yet.</p>
-            <p className="text-xs text-slate-400 mt-1">Select a subject above to begin your first 40-minute practice test.</p>
+            <p className="text-xs text-slate-400 mt-1">Select a subject above to begin your first timed practice assessment.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">

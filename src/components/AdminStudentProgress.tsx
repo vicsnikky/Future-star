@@ -66,6 +66,7 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
   const [filterSubject, setFilterSubject] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'highest' | 'most_exams' | 'name'>('recent');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Load all exam attempts and registered users
   const loadData = async () => {
@@ -274,9 +275,9 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
     };
   }, [studentDossiers, allExams]);
 
-  // Delete an individual exam attempt
+  // Delete an individual exam attempt via inline confirmation
   const handleDeleteAttempt = async (attemptId: string) => {
-    if (!window.confirm('Are you sure you want to remove this examination attempt?')) return;
+    setConfirmDeleteId(null);
     setDeletingId(attemptId);
     try {
       await deleteExamAttempt(attemptId);
@@ -432,7 +433,7 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
             {summaryStats.totalExamsCompleted}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            Completed 50-Q mock exams
+            Completed practice &amp; mock exams
           </div>
         </div>
 
@@ -445,7 +446,7 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
             {summaryStats.overallAvgScore}%
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            Grammar benchmark is 80%
+            Distinction benchmark is 80%
           </div>
         </div>
       </div>
@@ -941,6 +942,11 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
                               <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                                 #{selectedStudent.attempts.length - index} • {attempt.subject} Practice
                               </span>
+                              {attempt.schoolLevel && (
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
+                                  {attempt.schoolLevel}
+                                </span>
+                              )}
                               <span
                                 className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                                   isCompleted
@@ -958,7 +964,7 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
                               </span>
                               {isCompleted && (
                                 <span>
-                                  Duration: {timeMins}m {timeSecs}s / 40m
+                                  Duration: {timeMins}m {timeSecs}s / {attempt.durationMinutes || 40}m
                                 </span>
                               )}
                             </div>
@@ -1011,16 +1017,36 @@ export const AdminStudentProgress: React.FC<AdminStudentProgressProps> = ({
                                 </button>
                               )}
 
-                              {/* Delete test attempt */}
-                              <button
-                                type="button"
-                                disabled={deletingId === attempt.id}
-                                onClick={() => handleDeleteAttempt(attempt.id)}
-                                className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors disabled:opacity-50"
-                                title="Delete this attempt"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                              {/* Delete test attempt with inline confirmation */}
+                              {confirmDeleteId === attempt.id ? (
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === attempt.id}
+                                    onClick={() => handleDeleteAttempt(attempt.id)}
+                                    className="px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold transition-colors disabled:opacity-50"
+                                  >
+                                    Delete
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-bold transition-colors"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={deletingId === attempt.id}
+                                  onClick={() => setConfirmDeleteId(attempt.id)}
+                                  className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors disabled:opacity-50"
+                                  title="Delete this attempt"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
