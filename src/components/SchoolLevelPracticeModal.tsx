@@ -29,15 +29,18 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     if (defaultLevel) {
       setSelectedLevel(defaultLevel);
     }
-    if (defaultAqaSetId) {
-      setSelectedAqaSetId(defaultAqaSetId);
-    }
+    setSelectedAqaSetId(defaultAqaSetId || 'all');
     setCurrentQuestionIndex(0);
     setUserAnswers({});
     setIsSubmitted(false);
   }, [defaultLevel, defaultAqaSetId, isOpen]);
 
   if (!isOpen) return null;
+
+  const gcseCoreQuestions = SCHOOL_LEVEL_QUESTIONS.filter((q) => {
+    if (q.educationLevel && q.educationLevel.toLowerCase() === 'gcse') return true;
+    return q.tags?.some((t) => t.toUpperCase().includes('GCSE'));
+  });
 
   let questions: Question[] = [];
   if (selectedLevel === 'AQA') {
@@ -46,6 +49,15 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     } else {
       const targetSet = AQA_MODULAR_SETS.find((s) => s.id === selectedAqaSetId);
       questions = targetSet ? targetSet.questions : ALL_AQA_QUESTIONS;
+    }
+  } else if (selectedLevel === 'GCSE') {
+    if (selectedAqaSetId === 'gcse-all') {
+      questions = [...gcseCoreQuestions, ...ALL_AQA_QUESTIONS];
+    } else if (selectedAqaSetId !== 'all') {
+      const targetSet = AQA_MODULAR_SETS.find((s) => s.id === selectedAqaSetId);
+      questions = targetSet ? targetSet.questions : gcseCoreQuestions;
+    } else {
+      questions = gcseCoreQuestions;
     }
   } else {
     questions = SCHOOL_LEVEL_QUESTIONS.filter((q) => {
@@ -106,14 +118,14 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       badge: 'Secondary KS3',
     },
     GCSE: {
-      title: 'GCSE & High School Mini-Mock Challenge (Ages 14–16)',
-      standards: 'AQA 8300 / Edexcel 1MA1 / OCR • Grades 4–9 Practice',
+      title: 'GCSE & High School Assessment Test (Ages 14–16)',
+      standards: 'AQA 8300 / Edexcel 1MA1 / OCR • Foundation & Higher Tiers (Grades 4–9)',
       badge: 'GCSE 9–1 Tier',
     },
     AQA: {
-      title: `AQA 8300 Mathematics Mastery Bank (${totalAqaCount} Questions)`,
-      standards: 'Official AQA 8300 Nov 2025 Papers (1F–3H) & Modular Sets with Mark Schemes',
-      badge: 'AQA 8300 Modular',
+      title: `GCSE & AQA 8300 Assessment Bank (${totalAqaCount} Questions)`,
+      standards: 'Unified GCSE & AQA Foundation & Higher Tiers (Calculator, Non-Calculator & Topic Sets)',
+      badge: 'GCSE & AQA Test',
     },
     'A-Level': {
       title: 'Sixth Form, College & A-Level Diagnostic (Ages 16–18)',
@@ -175,7 +187,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                   : lvl === 'GCSE'
                   ? 'GCSE (14–16)'
                   : lvl === 'AQA'
-                  ? `AQA 8300 (${totalAqaCount} Qs)`
+                  ? `GCSE & AQA (${totalAqaCount} Qs)`
                   : lvl === 'A-Level'
                   ? 'A-Levels (16–18)'
                   : 'Higher & Adult (18+)'}
@@ -183,24 +195,38 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
             ))}
           </div>
 
-          {/* Sub-selector when AQA is active */}
-          {selectedLevel === 'AQA' && (
+          {/* Sub-selector when GCSE or AQA is active */}
+          {(selectedLevel === 'AQA' || selectedLevel === 'GCSE') && (
             <div className="mt-3 pt-3 border-t border-slate-800/80">
               <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-blue-400" />
-                Select AQA Modular Set or Nov 2025 Paper:
+                Select GCSE & AQA Test Module:
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                {selectedLevel === 'GCSE' && (
+                  <button
+                    type="button"
+                    onClick={() => handleAqaSetChange('all')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      selectedAqaSetId === 'all'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    Multi-Subject Checkpoint ({gcseCoreQuestions.length} Qs)
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => handleAqaSetChange('all')}
+                  onClick={() => handleAqaSetChange(selectedLevel === 'GCSE' ? 'gcse-all' : 'all')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                    selectedAqaSetId === 'all'
+                    (selectedLevel === 'AQA' && selectedAqaSetId === 'all') ||
+                    (selectedLevel === 'GCSE' && selectedAqaSetId === 'gcse-all')
                       ? 'bg-blue-500 text-white'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  All Sets ({totalAqaCount} Qs)
+                  All GCSE & AQA Sets ({selectedLevel === 'GCSE' ? gcseCoreQuestions.length + totalAqaCount : totalAqaCount} Qs)
                 </button>
                 {AQA_MODULAR_SETS.map((set) => (
                   <button
@@ -213,10 +239,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
-                    {set.id.startsWith('aqa-nov2025-')
-                      ? set.title.replace('Nov 2025 Paper ', 'Nov25 ').replace(/ \(.*\)/, '')
-                      : set.title.split(':')[0]}{' '}
-                    ({set.questionCount} Qs)
+                    {set.title.replace('GCSE & AQA ', '').split(':')[0]} ({set.questionCount} Qs)
                   </button>
                 ))}
               </div>
@@ -333,7 +356,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
 
               <div className="space-y-4">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Question Review & Mark Scheme Solutions
+                  Question Review & Step-by-Step Solutions
                 </h4>
 
                 {questions.map((q, idx) => {
@@ -378,14 +401,14 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                         </div>
                         <div className="p-2.5 rounded-lg border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 text-emerald-900 dark:text-emerald-200 font-bold">
                           <span className="font-semibold block text-[10px] uppercase text-emerald-700 dark:text-emerald-400">
-                            Accredited Correct Answer
+                            Correct Answer
                           </span>
                           {q.correctAnswer}
                         </div>
                       </div>
 
                       <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                        <div className="font-bold text-slate-900 dark:text-slate-100 mb-1">Mark Scheme Solution:</div>
+                        <div className="font-bold text-slate-900 dark:text-slate-100 mb-1">Worked Solution:</div>
                         <div>{q.explanation}</div>
                         {q.stepByStepSolution && (
                           <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 font-mono whitespace-pre-line">

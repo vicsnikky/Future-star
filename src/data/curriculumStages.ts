@@ -246,7 +246,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
           'Surds, Indices & Bounds'
         ],
         description:
-          'Comprehensive non-calculator and calculator preparation with full worked mark-scheme steps.'
+          'Comprehensive non-calculator and calculator preparation with full step-by-step worked solutions.'
       },
       {
         name: 'GCSE English Language & Literature',
@@ -278,7 +278,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       'August: Results Day and transition to Sixth Form, College, or Apprenticeships'
     ],
     assessmentFormat:
-      'Official AQA Nov 2025 Past Paper sets (1F–3H), modular topic mastery drills, and timed 50-question GCSE papers.',
+      'Unified GCSE & AQA assessment sets (Foundation & Higher, Calculator & Non-Calculator), modular topic mastery tests, and timed 50-question GCSE mocks.',
     sampleQuestions: [
       {
         subject: 'GCSE Mathematics (AQA 8300 / Edexcel Higher)',

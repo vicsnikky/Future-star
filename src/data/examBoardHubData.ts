@@ -325,11 +325,11 @@ export const LEVEL_TUTORING_OFFERS = [
     badge: 'Ages 14–16 • AQA, Edexcel & OCR',
     headline: 'GCSE Target Grade 7/8/9 Specialist Tutoring',
     description:
-      'Focused 1-on-1 coaching for AQA 8300 and Edexcel 1MA1 Mathematics, AQA 8700 English, IGCSEs, and exam mark-scheme technique across Foundation & Higher tiers.',
+      'Focused 1-on-1 coaching for AQA 8300 and Edexcel 1MA1 Mathematics, AQA 8700 English, IGCSEs, and exam problem-solving technique across Foundation & Higher tiers.',
     whatsappQuery:
       'Hello FUTURE STARS, I would like to inquire about GCSE / High School one-on-one tutorials.',
     actionLabel: 'Book GCSE Tutorial',
-    features: ['AQA & Edexcel mark schemes', 'Foundation & Higher tier mastery', 'Past paper timing & technique']
+    features: ['AQA & Edexcel curriculum alignment', 'Foundation & Higher tier mastery', 'Timed exam strategy & technique']
   },
   {
     id: 'tutoring-alevel',
