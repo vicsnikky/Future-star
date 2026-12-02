@@ -97,6 +97,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
   }
   const percentage = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
 
+  const totalAqaCount = ALL_AQA_QUESTIONS.length;
+
   const levelInfo = {
     KS3: {
       title: 'Key Stage 3 Secondary Diagnostic Checkpoint (Years 7–9)',
@@ -109,8 +111,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       badge: 'GCSE 9–1 Tier',
     },
     AQA: {
-      title: 'AQA 8300 Mathematics Modular Mastery Bank (85 Questions)',
-      standards: 'Official AQA 8300 Modular Sets: BIDMAS, Fractions, Percentages, Ratios & Full Paper',
+      title: `AQA 8300 Mathematics Mastery Bank (${totalAqaCount} Questions)`,
+      standards: 'Official AQA 8300 Nov 2025 Papers (1F–3H) & Modular Sets with Mark Schemes',
       badge: 'AQA 8300 Modular',
     },
     'A-Level': {
@@ -162,7 +164,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                   : lvl === 'GCSE'
                   ? 'GCSE (Y10–11)'
                   : lvl === 'AQA'
-                  ? 'AQA 8300 (85 Qs)'
+                  ? `AQA 8300 (${totalAqaCount} Qs)`
                   : 'A-Levels (Y12–13)'}
               </button>
             ))}
@@ -173,7 +175,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
             <div className="mt-3 pt-3 border-t border-slate-800/80">
               <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-blue-400" />
-                Select AQA Modular Set:
+                Select AQA Modular Set or Nov 2025 Paper:
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                 <button
@@ -185,7 +187,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  All Sets (85 Qs)
+                  All Sets ({totalAqaCount} Qs)
                 </button>
                 {AQA_MODULAR_SETS.map((set) => (
                   <button
@@ -198,7 +200,10 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
-                    {set.title.split(':')[0]} ({set.questionCount} Qs)
+                    {set.id.startsWith('aqa-nov2025-')
+                      ? set.title.replace('Nov 2025 Paper ', 'Nov25 ').replace(/ \(.*\)/, '')
+                      : set.title.split(':')[0]}{' '}
+                    ({set.questionCount} Qs)
                   </button>
                 ))}
               </div>

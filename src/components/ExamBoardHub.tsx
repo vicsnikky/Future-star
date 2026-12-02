@@ -17,7 +17,9 @@ import {
   Layers,
   HelpCircle,
   ExternalLink,
-  Target
+  Target,
+  Calculator,
+  BookMarked
 } from 'lucide-react';
 import {
   EXAM_SPECIFICATIONS,
@@ -26,7 +28,12 @@ import {
   LEVEL_TUTORING_OFFERS
 } from '../data/examBoardHubData';
 import { CURRICULUM_STAGES } from '../data/curriculumStages';
-import { ALL_AQA_QUESTIONS, AQA_MODULAR_SETS, AqaQuestionSet } from '../data/questions/aqaQuestions';
+import {
+  ALL_AQA_QUESTIONS,
+  AQA_MODULAR_SETS,
+  AQA_FORMULAE_SHEET,
+  AqaQuestionSet
+} from '../data/questions/aqaQuestions';
 import { PracticeLevelType } from './SchoolLevelPracticeModal';
 
 interface ExamBoardHubProps {
@@ -43,8 +50,9 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
   // Tabs: 'aqa-modular' | 'specifications' | 'timeline' | 'checklists' | 'tutoring'
   const [activeTab, setActiveTab] = useState<'aqa-modular' | 'specifications' | 'timeline' | 'checklists' | 'tutoring'>('aqa-modular');
   const [selectedSchoolLevel, setSelectedSchoolLevel] = useState<string>('gcse');
-  const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>('aqa-set-1');
+  const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>('aqa-nov2025-1f');
   const [showWorkedSolutions, setShowWorkedSolutions] = useState<boolean>(true);
+  const [showFormulaeSheet, setShowFormulaeSheet] = useState<boolean>(false);
 
   // Interactive Checklist completion stored in localStorage
   const [checkedTopics, setCheckedTopics] = useState<Record<string, boolean>>(() => {
@@ -76,6 +84,9 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
   const progressPercent = Math.round((completedInActive / activeCategory.topics.length) * 100);
 
   const currentAqaSet = AQA_MODULAR_SETS.find((s) => s.id === selectedAqaSetId) || AQA_MODULAR_SETS[0];
+  const totalAqaCount = ALL_AQA_QUESTIONS.length;
+  const pastPaperSets = AQA_MODULAR_SETS.filter((s) => s.category === 'past-paper');
+  const modularSets = AQA_MODULAR_SETS.filter((s) => s.category !== 'past-paper');
 
   return (
     <section id="exam-board-hub-section" className="py-16 sm:py-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors">
@@ -91,7 +102,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
               AQA, Edexcel & National Curriculum Centre
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Complete specifications, modular question banks (85 AQA questions across 8 modules), revision timelines, subject checklists, and level-specific 1-on-1 tutoring.
+              Complete specifications, modular question banks ({totalAqaCount} AQA questions across {AQA_MODULAR_SETS.length} modules & November 2025 past papers), revision timelines, subject checklists, and level-specific 1-on-1 tutoring.
             </p>
           </div>
 
@@ -109,7 +120,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
               onClick={() => onOpenDiagnostic('AQA', 'all')}
               className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all cursor-pointer"
             >
-              All 85 AQA Qs
+              All {totalAqaCount} AQA Qs
             </button>
           </div>
         </div>
@@ -125,7 +136,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
             }`}
           >
             <Layers className="w-4 h-4" />
-            AQA Modular Practice Sets (85 Qs)
+            AQA Modular Practice Sets ({totalAqaCount} Qs)
           </button>
 
           <button
@@ -177,7 +188,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
           </button>
         </div>
 
-        {/* TAB 1: AQA MODULAR PRACTICE SETS (85 QUESTIONS) */}
+        {/* TAB 1: AQA MODULAR PRACTICE SETS & NOVEMBER 2025 PAST PAPERS */}
         {activeTab === 'aqa-modular' && (
           <div className="space-y-8">
             {/* Spotlight Banner */}
@@ -185,13 +196,13 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
               <div className="relative z-10 max-w-3xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  Official AQA 8300 GCSE Mathematics Modular Bank
+                  Official AQA 8300 GCSE Mathematics Modular & Past Paper Bank
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
-                  85 Authentic Modular Practice Questions
+                  {totalAqaCount} Authentic AQA Practice & Past Paper Questions
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Rigorous preparation covering Negative Numbers & BIDMAS, Fraction Arithmetic, Non-Calculator Percentages, Simplifying Ratios, Sharing Ratios, Reverse/Difference Ratios, Frequency & Probability Contingency Trees, plus the complete 20-Question AQA Assessment Assignment.
+                  Complete coverage including all 6 official November 2025 AQA 8300 Examination Papers (1F, 1H, 2F, 2H, 3F, 3H) alongside 8 targeted modular topic sets—verified directly against official AQA Mark Schemes and Formulae Inserts.
                 </p>
                 <div className="pt-2 flex items-center gap-3 flex-wrap">
                   <button
@@ -205,39 +216,149 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                     onClick={() => onOpenDiagnostic('AQA', 'all')}
                     className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer"
                   >
-                    Take Full 85-Question Paper
+                    Take Full {totalAqaCount}-Question Bank
+                  </button>
+                  <button
+                    onClick={() => setShowFormulaeSheet((prev) => !prev)}
+                    className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <BookMarked className="w-4 h-4" />
+                    <span>{showFormulaeSheet ? 'Hide 2025 Formulae Sheet' : 'View 2025 Formulae Sheet'}</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Set Selection Bar */}
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
-                <span>Select Modular Set:</span>
-                <span className="text-blue-900 dark:text-blue-400 font-extrabold">{AQA_MODULAR_SETS.length} Sets Available • Total 85 Questions</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {AQA_MODULAR_SETS.map((set) => {
-                  const isSelected = selectedAqaSetId === set.id;
-                  return (
-                    <button
-                      key={set.id}
-                      onClick={() => setSelectedAqaSetId(set.id)}
-                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-blue-900 dark:border-blue-500 bg-blue-50/80 dark:bg-blue-950/60 ring-2 ring-blue-900/20 text-blue-950 dark:text-blue-100'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
-                      }`}
+            {/* Collapsible 2025 AQA Formulae Sheet Reference */}
+            {showFormulaeSheet && (
+              <div className="p-5 sm:p-6 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      Official AQA GCSE Mathematics (8300) November 2025 Insert
+                    </div>
+                    <h4 className="text-lg font-black text-slate-900 dark:text-slate-100">
+                      Exam Formulae Sheet Reference (Foundation & Higher)
+                    </h4>
+                  </div>
+                  <button
+                    onClick={() => setShowFormulaeSheet(false)}
+                    className="text-xs font-bold text-amber-900 dark:text-amber-300 hover:underline self-start sm:self-center cursor-pointer"
+                  >
+                    Close Reference
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {AQA_FORMULAE_SHEET.map((item) => (
+                    <div
+                      key={item.name}
+                      className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/50 space-y-1.5"
                     >
-                      <div className="font-extrabold text-xs line-clamp-1">{set.title}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
-                        <span>{set.badge}</span>
-                        <span className="font-black text-blue-900 dark:text-blue-400">{set.questionCount} Qs</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
+                          {item.name}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                            item.tier === 'Higher Only'
+                              ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300'
+                              : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                          }`}
+                        >
+                          {item.tier}
+                        </span>
                       </div>
-                    </button>
-                  );
-                })}
+                      <div className="text-xs font-mono font-bold text-blue-900 dark:text-blue-300 bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-lg">
+                        {item.formula}
+                      </div>
+                      {item.notes && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                          {item.notes}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Official November 2025 Past Papers Selector */}
+            <div className="space-y-4">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between flex-wrap gap-2">
+                  <span className="flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    Official AQA November 2025 Past Papers (8300/1F–3H):
+                  </span>
+                  <span className="text-blue-900 dark:text-blue-400 font-extrabold">
+                    {AQA_MODULAR_SETS.length} Sets Available • {totalAqaCount} Unique Questions
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {pastPaperSets.map((set) => {
+                    const isSelected = selectedAqaSetId === set.id;
+                    return (
+                      <button
+                        key={set.id}
+                        onClick={() => setSelectedAqaSetId(set.id)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                          isSelected
+                            ? 'border-blue-900 dark:border-blue-500 bg-blue-50/80 dark:bg-blue-950/60 ring-2 ring-blue-900/20 text-blue-950 dark:text-blue-100'
+                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-extrabold text-xs line-clamp-1">{set.title}</span>
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-md shrink-0 ${
+                              set.tier === 'Higher'
+                                ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-300'
+                                : 'bg-teal-100 dark:bg-teal-950 text-teal-900 dark:text-teal-300'
+                            }`}
+                          >
+                            {set.tier}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1">
+                            <Calculator className="w-3 h-3" />
+                            {set.calculator ? 'Calculator' : 'Non-Calculator'}
+                          </span>
+                          <span className="font-black text-blue-900 dark:text-blue-400">{set.questionCount} Qs</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Modular Topic & Assignment Sets Selector */}
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                  Modular Topic Mastery & Assignment Sets:
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {modularSets.map((set) => {
+                    const isSelected = selectedAqaSetId === set.id;
+                    return (
+                      <button
+                        key={set.id}
+                        onClick={() => setSelectedAqaSetId(set.id)}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                          isSelected
+                            ? 'border-blue-900 dark:border-blue-500 bg-blue-50/80 dark:bg-blue-950/60 ring-2 ring-blue-900/20 text-blue-950 dark:text-blue-100'
+                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="font-extrabold text-xs line-clamp-1">{set.title}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
+                          <span className="truncate pr-1">{set.badge}</span>
+                          <span className="font-black text-blue-900 dark:text-blue-400 shrink-0">{set.questionCount} Qs</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -327,11 +448,18 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
 
                     {/* Step-by-Step Mark Scheme Solution */}
                     {showWorkedSolutions && (
-                      <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 text-xs text-blue-950 dark:text-blue-200 leading-relaxed">
-                        <span className="font-extrabold text-blue-900 dark:text-blue-300 block mb-0.5">
-                          AQA Mark Scheme & Mathematical Method:
-                        </span>
-                        {q.explanation}
+                      <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 text-xs text-blue-950 dark:text-blue-200 leading-relaxed space-y-1.5">
+                        <div>
+                          <span className="font-extrabold text-blue-900 dark:text-blue-300 block mb-0.5">
+                            AQA Mark Scheme & Mathematical Method:
+                          </span>
+                          {q.explanation}
+                        </div>
+                        {q.stepByStepSolution && (
+                          <div className="pt-1.5 border-t border-blue-200/70 dark:border-blue-800/50 font-mono text-[11px] whitespace-pre-line text-blue-900/90 dark:text-blue-300">
+                            {q.stepByStepSolution}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

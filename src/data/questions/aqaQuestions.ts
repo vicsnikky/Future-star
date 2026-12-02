@@ -1,4 +1,17 @@
 import { Question } from '../../types';
+import { deduplicateQuestions } from '../../services/questionSanitizer';
+import {
+  AQA_NOV2025_1F_QUESTIONS,
+  AQA_NOV2025_1H_QUESTIONS
+} from './aqaNov2025Paper1';
+import {
+  AQA_NOV2025_2F_QUESTIONS,
+  AQA_NOV2025_2H_QUESTIONS
+} from './aqaNov2025Paper2';
+import {
+  AQA_NOV2025_3F_QUESTIONS,
+  AQA_NOV2025_3H_QUESTIONS
+} from './aqaNov2025Paper3';
 
 export interface AqaQuestionSet {
   id: string;
@@ -7,8 +20,64 @@ export interface AqaQuestionSet {
   questionCount: number;
   badge: string;
   topic: string;
+  category?: 'modular' | 'past-paper';
+  tier?: 'Foundation' | 'Higher' | 'Foundation/Higher';
+  calculator?: boolean;
   questions: Question[];
 }
+
+export interface AqaFormulaItem {
+  name: string;
+  formula: string;
+  tier: 'Foundation & Higher' | 'Higher Only';
+  notes?: string;
+}
+
+export const AQA_FORMULAE_SHEET: AqaFormulaItem[] = [
+  {
+    name: 'Area of a Trapezium',
+    formula: 'Area = ½(a + b)h',
+    tier: 'Foundation & Higher',
+    notes: 'Where a and b are the lengths of the parallel sides and h is the perpendicular height.'
+  },
+  {
+    name: 'Volume of a Prism',
+    formula: 'Volume = area of cross section × length',
+    tier: 'Foundation & Higher'
+  },
+  {
+    name: 'Compound Interest',
+    formula: 'Total accrued = P(1 + r/100)ⁿ',
+    tier: 'Foundation & Higher',
+    notes: 'P is principal amount, r is percentage interest rate, and n is number of years/periods.'
+  },
+  {
+    name: 'Probability Addition Rule',
+    formula: 'P(A or B) = P(A) + P(B) − P(A and B)',
+    tier: 'Foundation & Higher'
+  },
+  {
+    name: 'Quadratic Equation Formula',
+    formula: 'x = (−b ± √(b² − 4ac)) / (2a)',
+    tier: 'Higher Only',
+    notes: 'Solutions of ax² + bx + c = 0 where a ≠ 0.'
+  },
+  {
+    name: 'Sine Rule',
+    formula: 'a / sin A = b / sin B = c / sin C',
+    tier: 'Higher Only'
+  },
+  {
+    name: 'Cosine Rule',
+    formula: 'a² = b² + c² − 2bc cos A',
+    tier: 'Higher Only'
+  },
+  {
+    name: 'Area of Any Triangle',
+    formula: 'Area = ½ab sin C',
+    tier: 'Higher Only'
+  }
+];
 
 export const AQA_SET_1_QUESTIONS: Question[] = [
   {
@@ -1440,11 +1509,85 @@ export const AQA_MODULAR_SETS: AqaQuestionSet[] = [
     questionCount: AQA_ASSIGNMENT_QUESTIONS.length,
     badge: '20 Questions • Full Assessment',
     topic: 'AQA 8300 Complete Assignment',
+    category: 'modular',
+    tier: 'Foundation/Higher',
     questions: AQA_ASSIGNMENT_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-1f',
+    title: 'Nov 2025 Paper 1F (8300/1F)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 1 Foundation Tier (Non-Calculator, 5 November 2025) with full mark scheme solutions.',
+    questionCount: AQA_NOV2025_1F_QUESTIONS.length,
+    badge: '25 Questions • Foundation • Non-Calc',
+    topic: '8300/1F Nov 2025',
+    category: 'past-paper',
+    tier: 'Foundation',
+    calculator: false,
+    questions: AQA_NOV2025_1F_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-1h',
+    title: 'Nov 2025 Paper 1H (8300/1H)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 1 Higher Tier (Non-Calculator, 5 November 2025) including surds, cosine rule, and quadratic simultaneous equations.',
+    questionCount: AQA_NOV2025_1H_QUESTIONS.length,
+    badge: '22 Questions • Higher • Non-Calc',
+    topic: '8300/1H Nov 2025',
+    category: 'past-paper',
+    tier: 'Higher',
+    calculator: false,
+    questions: AQA_NOV2025_1H_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-2f',
+    title: 'Nov 2025 Paper 2F (8300/2F)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 2 Foundation Tier (Calculator, 7 November 2025) covering error intervals, rotations, sequences, and proportion.',
+    questionCount: AQA_NOV2025_2F_QUESTIONS.length,
+    badge: '29 Questions • Foundation • Calculator',
+    topic: '8300/2F Nov 2025',
+    category: 'past-paper',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_NOV2025_2F_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-2h',
+    title: 'Nov 2025 Paper 2H (8300/2H)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 2 Higher Tier (Calculator, 7 November 2025) featuring sine rule, bounds, 3D trigonometry, and inverse functions.',
+    questionCount: AQA_NOV2025_2H_QUESTIONS.length,
+    badge: '23 Questions • Higher • Calculator',
+    topic: '8300/2H Nov 2025',
+    category: 'past-paper',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_NOV2025_2H_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-3f',
+    title: 'Nov 2025 Paper 3F (8300/3F)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 3 Foundation Tier (Calculator, 10 November 2025) spanning bearings, Pythagoras, SOHCAHTOA, and density.',
+    questionCount: AQA_NOV2025_3F_QUESTIONS.length,
+    badge: '24 Questions • Foundation • Calculator',
+    topic: '8300/3F Nov 2025',
+    category: 'past-paper',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_NOV2025_3F_QUESTIONS
+  },
+  {
+    id: 'aqa-nov2025-3h',
+    title: 'Nov 2025 Paper 3H (8300/3H)',
+    description: 'Official AQA GCSE Mathematics November 2025 Paper 3 Higher Tier (Calculator, 10 November 2025) featuring histograms, cyclic quad proof, kinematics, and iteration.',
+    questionCount: AQA_NOV2025_3H_QUESTIONS.length,
+    badge: '24 Questions • Higher • Calculator',
+    topic: '8300/3H Nov 2025',
+    category: 'past-paper',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_NOV2025_3H_QUESTIONS
   }
 ];
 
-export const ALL_AQA_QUESTIONS: Question[] = [
+export const ALL_AQA_QUESTIONS: Question[] = deduplicateQuestions([
   ...AQA_SET_1_QUESTIONS,
   ...AQA_SET_2_QUESTIONS,
   ...AQA_SET_3_QUESTIONS,
@@ -1452,5 +1595,11 @@ export const ALL_AQA_QUESTIONS: Question[] = [
   ...AQA_SET_5_QUESTIONS,
   ...AQA_SET_6_QUESTIONS,
   ...AQA_PRACTICE_QUESTIONS,
-  ...AQA_ASSIGNMENT_QUESTIONS
-];
+  ...AQA_ASSIGNMENT_QUESTIONS,
+  ...AQA_NOV2025_1F_QUESTIONS,
+  ...AQA_NOV2025_1H_QUESTIONS,
+  ...AQA_NOV2025_2F_QUESTIONS,
+  ...AQA_NOV2025_2H_QUESTIONS,
+  ...AQA_NOV2025_3F_QUESTIONS,
+  ...AQA_NOV2025_3H_QUESTIONS
+]);
