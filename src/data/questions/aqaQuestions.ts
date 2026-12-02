@@ -18,6 +18,12 @@ import {
   AQA_CHEM_F_B_QUESTIONS,
   AQA_CHEM_H_B_QUESTIONS
 } from './aqaChemistryQuestions';
+import {
+  AQA_PHYS_F_A_QUESTIONS,
+  AQA_PHYS_H_A_QUESTIONS,
+  AQA_PHYS_F_B_QUESTIONS,
+  AQA_PHYS_H_B_QUESTIONS
+} from './aqaPhysicsQuestions';
 
 export interface AqaQuestionSet {
   id: string;
@@ -26,7 +32,7 @@ export interface AqaQuestionSet {
   questionCount: number;
   badge: string;
   topic: string;
-  subjectArea?: 'Mathematics' | 'Chemistry';
+  subjectArea?: 'Mathematics' | 'Chemistry' | 'Physics';
   tier?: 'Foundation' | 'Higher' | 'Foundation/Higher';
   calculator?: boolean;
   questions: Question[];
@@ -1632,6 +1638,54 @@ export const AQA_MODULAR_SETS: AqaQuestionSet[] = [
     tier: 'Higher',
     calculator: true,
     questions: AQA_CHEM_H_B_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-phys-f-a',
+    title: 'GCSE & AQA Physics Foundation Set A',
+    description: 'GCSE & AQA Physics Foundation test covering energy resources, thermal conduction, specific heat capacity, nuclear alpha decay, half-life, gas particle model, mains circuits & LEDs.',
+    questionCount: AQA_PHYS_F_A_QUESTIONS.length,
+    badge: `${AQA_PHYS_F_A_QUESTIONS.length} Questions • Physics • Foundation`,
+    topic: 'Physics: Energy, Electricity & Atomic Structure',
+    subjectArea: 'Physics',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_PHYS_F_A_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-phys-h-a',
+    title: 'GCSE & AQA Physics Higher Set A',
+    description: 'GCSE & AQA Physics Higher test covering tidal density, specific heat capacity practicals, LED I–V resistance, nuclear fusion & fission, latent heat, pumps & elastic-kinetic energy transfers.',
+    questionCount: AQA_PHYS_H_A_QUESTIONS.length,
+    badge: `${AQA_PHYS_H_A_QUESTIONS.length} Questions • Physics • Higher`,
+    topic: 'Physics: Energetics, Circuits, Particle Model & Nuclear',
+    subjectArea: 'Physics',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_PHYS_H_A_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-phys-f-b',
+    title: 'GCSE & AQA Physics Foundation Set B',
+    description: 'GCSE & AQA Physics Foundation test covering wave speed, work done, distance–time acceleration, stopping distances, lenses & magnification, electromagnetism, moments, Hooke’s law & space physics.',
+    questionCount: AQA_PHYS_F_B_QUESTIONS.length,
+    badge: `${AQA_PHYS_F_B_QUESTIONS.length} Questions • Physics • Foundation`,
+    topic: 'Physics: Forces, Waves, Magnetism & Space',
+    subjectArea: 'Physics',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_PHYS_F_B_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-phys-h-b',
+    title: 'GCSE & AQA Physics Higher Set B',
+    description: 'GCSE & AQA Physics Higher test covering vectors & resultants, SUVAT braking, momentum & airbags, F = BIl motor effect, DC motors, liquid pressure & upthrust, transformers & red-shift cosmology.',
+    questionCount: AQA_PHYS_H_B_QUESTIONS.length,
+    badge: `${AQA_PHYS_H_B_QUESTIONS.length} Questions • Physics • Higher`,
+    topic: 'Physics: Momentum, Electromagnetism, Pressure & Cosmology',
+    subjectArea: 'Physics',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_PHYS_H_B_QUESTIONS
   }
 ];
 
@@ -1653,5 +1707,9 @@ export const ALL_AQA_QUESTIONS: Question[] = deduplicateQuestions([
   ...AQA_CHEM_F_A_QUESTIONS,
   ...AQA_CHEM_H_A_QUESTIONS,
   ...AQA_CHEM_F_B_QUESTIONS,
-  ...AQA_CHEM_H_B_QUESTIONS
+  ...AQA_CHEM_H_B_QUESTIONS,
+  ...AQA_PHYS_F_A_QUESTIONS,
+  ...AQA_PHYS_H_A_QUESTIONS,
+  ...AQA_PHYS_F_B_QUESTIONS,
+  ...AQA_PHYS_H_B_QUESTIONS
 ]);

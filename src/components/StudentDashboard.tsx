@@ -267,7 +267,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* Subject Practice Cards */}
       <div>
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">Start Subject Practice</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 transition-all shadow-xs flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 font-bold flex items-center justify-center text-sm mb-4">
@@ -337,6 +337,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               className="mt-6 w-full py-2.5 rounded-lg bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 dark:hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors"
             >
               Start Chemistry Exam <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 transition-all shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-950 text-orange-900 dark:text-orange-300 font-bold flex items-center justify-center text-sm mb-4">
+                PH
+              </div>
+              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">GCSE Physics</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                Energy, Electricity, Particle Model, Radiation, Forces, Waves, Magnetism & Space.
+              </p>
+            </div>
+            <button
+              onClick={() => onStartExam('Physics')}
+              className="mt-6 w-full py-2.5 rounded-lg bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 dark:hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors"
+            >
+              Start Physics Exam <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>

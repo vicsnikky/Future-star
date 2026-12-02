@@ -248,6 +248,50 @@ export const UK_CURRICULUM_CATEGORIES: Record<SubjectType, CurriculumCategory[]>
       examFocus: 'GCSE Chemistry',
       badgeColor: 'cyan'
     }
+  ],
+  Physics: [
+    {
+      id: 'phys-energy-thermal',
+      name: 'Energy Transfers, Efficiency & Thermal Physics',
+      description: 'Kinetic, gravitational & elastic energy stores, specific heat capacity, power & renewable resources',
+      examFocus: 'KS3, GCSE & AQA Science',
+      badgeColor: 'amber'
+    },
+    {
+      id: 'phys-electricity-circuits',
+      name: 'Electricity, Circuits & Domestic Power',
+      description: 'Current, potential difference, resistance, I–V characteristics, LDRs, mains wiring & energy transferred',
+      examFocus: 'GCSE Foundation & Higher',
+      badgeColor: 'blue'
+    },
+    {
+      id: 'phys-particle-atomic',
+      name: 'Particle Model, Gas Pressure & Radioactivity',
+      description: 'Density, specific latent heat, gas laws, alpha/beta/gamma decay, half-life, fission & fusion',
+      examFocus: 'GCSE & A-Level Foundations',
+      badgeColor: 'indigo'
+    },
+    {
+      id: 'phys-forces-motion',
+      name: 'Forces, Motion, Moments & Momentum',
+      description: 'Newton’s laws, Hooke’s law, stopping distances, terminal velocity, moments, pressure & SUVAT',
+      examFocus: 'GCSE Foundation & Higher',
+      badgeColor: 'emerald'
+    },
+    {
+      id: 'phys-waves-electromag',
+      name: 'Waves, Optics & Electromagnetism',
+      description: 'Transverse/longitudinal waves, refraction, lenses, Fleming’s left-hand rule, motors & transformers',
+      examFocus: 'GCSE Physics',
+      badgeColor: 'purple'
+    },
+    {
+      id: 'phys-space-astro',
+      name: 'Space Physics & Red-Shift Cosmology',
+      description: 'Solar system orbits, star life cycle, centripetal circular motion, red-shift & the Big Bang model',
+      examFocus: 'GCSE Separate Physics',
+      badgeColor: 'cyan'
+    }
   ]
 };
 

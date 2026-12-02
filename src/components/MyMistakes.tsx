@@ -62,6 +62,7 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
   const englishMistakesCount = allMistakes.filter(m => m.question.subject === 'English').length;
   const vrMistakesCount = allMistakes.filter(m => m.question.subject === 'Verbal Reasoning').length;
   const chemMistakesCount = allMistakes.filter(m => m.question.subject === 'Chemistry').length;
+  const physMistakesCount = allMistakes.filter(m => m.question.subject === 'Physics').length;
 
   return (
     <div className="space-y-6">
@@ -96,7 +97,7 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
       </div>
 
       {/* Subject Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex items-center flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         <button
           onClick={() => setSelectedSubject('All')}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -146,6 +147,16 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
           }`}
         >
           Chemistry ({chemMistakesCount})
+        </button>
+        <button
+          onClick={() => setSelectedSubject('Physics')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            selectedSubject === 'Physics'
+              ? 'bg-blue-900 dark:bg-blue-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          Physics ({physMistakesCount})
         </button>
       </div>
 

@@ -620,7 +620,7 @@ export const SCHOOL_LEVEL_QUESTIONS: Question[] = [
   },
   {
     id: 'gcse-sci-03',
-    subject: 'Verbal Reasoning',
+    subject: 'Physics',
     topic: 'Newton’s Laws of Motion & Forces (AQA Physics)',
     difficulty: 'Hard',
     questionText: 'A motor car with a mass of 1,200 kg accelerates uniformly along a straight road at 2.5 m/s². What is the resultant forward force acting on the car?',

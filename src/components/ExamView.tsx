@@ -12,11 +12,13 @@ import {
   Coffee,
   Play,
   Pause,
-  Atom
+  Atom,
+  Zap
 } from 'lucide-react';
 import { ExamAttempt, Question } from '../types';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { PeriodicTableModal } from './PeriodicTableModal';
+import { PhysicsEquationsModal } from './PhysicsEquationsModal';
 import { sanitizeQuestion } from '../services/questionSanitizer';
 
 interface ExamViewProps {
@@ -38,6 +40,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showPeriodicTable, setShowPeriodicTable] = useState(false);
+  const [showPhysicsEquations, setShowPhysicsEquations] = useState(false);
   const [showWarning, setShowWarning] = useState<string | null>(null);
 
   const isMixedExam = exam.subject === 'Mixed' || exam.totalQuestions > 50;
@@ -227,6 +230,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
         setShowConfirmModal(false);
         setShowShortcutsModal(false);
         setShowPeriodicTable(false);
+        setShowPhysicsEquations(false);
         return;
       }
 
@@ -424,6 +428,21 @@ export const ExamView: React.FC<ExamViewProps> = ({
               >
                 <Atom className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Periodic Table</span>
+              </button>
+            )}
+
+            {(exam.subject === 'Physics' ||
+              currentQ?.subject === 'Physics' ||
+              (exam.schoolLevel?.toLowerCase().includes('gcse') ?? false)) && (
+              <button
+                type="button"
+                id="exam-header-physics-equations-btn"
+                onClick={() => setShowPhysicsEquations(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-bold border border-amber-400/40 transition-all shadow-xs cursor-pointer"
+                title="Open GCSE Physics Equations Data Sheet"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Physics Equations</span>
               </button>
             )}
 
@@ -986,6 +1005,12 @@ export const ExamView: React.FC<ExamViewProps> = ({
       <PeriodicTableModal
         isOpen={showPeriodicTable}
         onClose={() => setShowPeriodicTable(false)}
+      />
+
+      {/* GCSE Physics Equations Data Sheet Modal */}
+      <PhysicsEquationsModal
+        isOpen={showPhysicsEquations}
+        onClose={() => setShowPhysicsEquations(false)}
       />
     </div>
   );

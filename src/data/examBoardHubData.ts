@@ -66,6 +66,15 @@ export const EXAM_SPECIFICATIONS: ExamSpecification[] = [
     keyTopics: ['Atomic Structure & Bonding', 'Quantitative Moles & Titrations', 'Electrolysis & Bond Energies', 'Hydrocarbons, Polymers & Analysis']
   },
   {
+    code: 'AQA 8463',
+    title: 'GCSE Physics (Foundation & Higher)',
+    board: 'AQA',
+    level: 'GCSE (Ages 14–16)',
+    diagnosticTarget: 'AQA',
+    assessmentStructure: 'Energy, electricity, particle model, atomic radiation, forces, waves, electromagnetism & space • Physics Equations insert provided',
+    keyTopics: ['Energy & Specific Heat Capacity', 'Circuits, Latent Heat & Radiation', 'Forces, Momentum & Pressure', 'Waves, Motors, Transformers & Space']
+  },
+  {
     code: 'AQA 8700 & 8702',
     title: 'GCSE English Language & Literature',
     board: 'AQA',
@@ -273,6 +282,31 @@ export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
         title: 'Rates, Equilibrium, Organic Chemistry & Chemical Analysis',
         board: 'AQA 8462',
         description: 'Collision theory, Le Chatelier’s principle, hydrocarbons, polymers, chromatography Rf & ion identification.'
+      }
+    ]
+  },
+  {
+    id: 'gcse-physics',
+    stageTitle: 'GCSE Physics (AQA 8463)',
+    stageBadge: 'Ages 14–16 • Foundation & Higher Physics',
+    topics: [
+      {
+        id: 'chk-phys-energy',
+        title: 'Energy Stores, Efficiency, Circuits & Particle Model',
+        board: 'AQA 8463',
+        description: 'Ek/Ep/Ee transfers, specific heat capacity, I–V characteristics, domestic wiring, density, latent heat & gas pressure.'
+      },
+      {
+        id: 'chk-phys-nuclear',
+        title: 'Atomic Structure, Half-Life, Nuclear Fission & Fusion',
+        board: 'AQA 8463',
+        description: 'Alpha/beta decay equations, half-life graphs, irradiation vs contamination, reactor safety & fusion energy.'
+      },
+      {
+        id: 'chk-phys-forces-waves',
+        title: 'Forces, Momentum, Waves, Motors, Transformers & Space',
+        board: 'AQA 8463',
+        description: 'Newton’s laws, SUVAT, moments, liquid pressure, lenses, Fleming’s left-hand rule, transformers & red-shift.'
       }
     ]
   },

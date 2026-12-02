@@ -21,7 +21,8 @@ import {
   Calculator,
   BookMarked,
   Lock,
-  Atom
+  Atom,
+  Zap
 } from 'lucide-react';
 import {
   EXAM_SPECIFICATIONS,
@@ -37,6 +38,7 @@ import {
 } from '../data/questions/aqaQuestions';
 import { PracticeLevelType } from './SchoolLevelPracticeModal';
 import { PeriodicTableModal } from './PeriodicTableModal';
+import { PhysicsEquationsModal } from './PhysicsEquationsModal';
 
 interface ExamBoardHubProps {
   onOpenDiagnostic: (level: PracticeLevelType, setId?: string) => void;
@@ -51,9 +53,10 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
   const [activeTab, setActiveTab] = useState<'aqa-modular' | 'specifications' | 'timeline' | 'checklists' | 'tutoring'>('aqa-modular');
   const [selectedSchoolLevel, setSelectedSchoolLevel] = useState<string>('primary-foundations');
   const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>('aqa-gcse-f-noncalc');
-  const [aqaSubjectFilter, setAqaSubjectFilter] = useState<'All' | 'Mathematics' | 'Chemistry'>('All');
+  const [aqaSubjectFilter, setAqaSubjectFilter] = useState<'All' | 'Mathematics' | 'Chemistry' | 'Physics'>('All');
   const [showFormulaeSheet, setShowFormulaeSheet] = useState<boolean>(false);
   const [showPeriodicTable, setShowPeriodicTable] = useState<boolean>(false);
+  const [showPhysicsEquations, setShowPhysicsEquations] = useState<boolean>(false);
 
   // Interactive Checklist completion stored in localStorage
   const [checkedTopics, setCheckedTopics] = useState<Record<string, boolean>>(() => {
@@ -88,7 +91,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
     (s) => aqaSubjectFilter === 'All' || (s.subjectArea || 'Mathematics') === aqaSubjectFilter
   );
 
-  const handleSelectAqaSubjectFilter = (subj: 'All' | 'Mathematics' | 'Chemistry') => {
+  const handleSelectAqaSubjectFilter = (subj: 'All' | 'Mathematics' | 'Chemistry' | 'Physics') => {
     setAqaSubjectFilter(subj);
     const matching = AQA_MODULAR_SETS.filter(
       (s) => subj === 'All' || (s.subjectArea || 'Mathematics') === subj
@@ -209,13 +212,13 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
               <div className="relative z-10 max-w-3xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  GCSE & AQA Assessment Bank (8300 Maths & 8462 Chemistry)
+                  GCSE & AQA Assessment Bank (8300 Maths, 8462 Chemistry & 8463 Physics)
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
                   {totalAqaCount} GCSE & AQA Interactive Test Questions
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Complete GCSE & AQA coverage across Foundation and Higher tiers in Mathematics (Calculator & Non-Calculator) and Chemistry alongside targeted topic mastery modules. Questions, answer choices, and step-by-step worked solutions are unlocked exclusively inside test mode.
+                  Complete GCSE & AQA coverage across Foundation and Higher tiers in Mathematics (Calculator & Non-Calculator), Chemistry, and Physics alongside targeted topic mastery modules. Questions, answer choices, and step-by-step worked solutions are unlocked exclusively inside test mode.
                 </p>
                 <div className="pt-2 flex items-center gap-3 flex-wrap">
                   <button
@@ -244,6 +247,13 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                   >
                     <Atom className="w-4 h-4" />
                     <span>View GCSE Periodic Table</span>
+                  </button>
+                  <button
+                    onClick={() => setShowPhysicsEquations(true)}
+                    className="px-4 py-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/30 text-orange-200 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Zap className="w-4 h-4" />
+                    <span>View GCSE Physics Equations</span>
                   </button>
                 </div>
               </div>
@@ -311,7 +321,7 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                 </span>
 
                 <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                  {(['All', 'Mathematics', 'Chemistry'] as const).map((subj) => (
+                  {(['All', 'Mathematics', 'Chemistry', 'Physics'] as const).map((subj) => (
                     <button
                       key={subj}
                       type="button"
@@ -334,7 +344,9 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
                 {filteredAqaSets.map((set) => {
                   const isSelected = selectedAqaSetId === set.id;
-                  const isChem = (set.subjectArea || 'Mathematics') === 'Chemistry';
+                  const subjArea = set.subjectArea || 'Mathematics';
+                  const isChem = subjArea === 'Chemistry';
+                  const isPhys = subjArea === 'Physics';
                   return (
                     <button
                       key={set.id}
@@ -367,6 +379,11 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                             <>
                               <Atom className="w-3 h-3 shrink-0 text-cyan-600 dark:text-cyan-400" />
                               Chemistry
+                            </>
+                          ) : isPhys ? (
+                            <>
+                              <Zap className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
+                              Physics
                             </>
                           ) : set.calculator !== undefined ? (
                             <>
@@ -487,6 +504,10 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
                         } else if (spec.code.includes('AQA 8462')) {
                           handleSelectAqaSubjectFilter('Chemistry');
                           setSelectedAqaSetId('aqa-gcse-chem-f-a');
+                          setActiveTab('aqa-modular');
+                        } else if (spec.code.includes('AQA 8463')) {
+                          handleSelectAqaSubjectFilter('Physics');
+                          setSelectedAqaSetId('aqa-gcse-phys-f-a');
                           setActiveTab('aqa-modular');
                         } else {
                           const target: PracticeLevelType = spec.diagnosticTarget ||
@@ -733,6 +754,11 @@ export const ExamBoardHub: React.FC<ExamBoardHubProps> = ({
       <PeriodicTableModal
         isOpen={showPeriodicTable}
         onClose={() => setShowPeriodicTable(false)}
+      />
+
+      <PhysicsEquationsModal
+        isOpen={showPhysicsEquations}
+        onClose={() => setShowPhysicsEquations(false)}
       />
     </section>
   );

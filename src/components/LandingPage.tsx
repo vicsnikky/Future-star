@@ -513,7 +513,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             {/* Mathematics */}
             <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:border-blue-300 hover:shadow-md transition-all bg-slate-50/50 dark:bg-slate-800/50 flex flex-col justify-between">
               <div>
@@ -615,6 +615,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="mt-6 w-full py-2.5 px-4 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 Practise Chemistry <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Physics */}
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 hover:border-blue-300 hover:shadow-md transition-all bg-slate-50/50 dark:bg-slate-800/50 flex flex-col justify-between">
+              <div>
+                <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-800 flex items-center justify-center font-bold text-xl mb-4">
+                  PH
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Physics & Space</h3>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  Complete GCSE & AQA Physics coverage: Energy stores, circuits, particle model, radiation, forces, waves, electromagnetism & cosmology.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {['Energy', 'Electricity', 'Radiation', 'Forces', 'Waves & Space'].map(t => (
+                    <span key={t} className="text-xs px-2 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-300 font-medium">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={() => onSelectSubject('Physics', subjectLevelFilter)}
+                className="mt-6 w-full py-2.5 px-4 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                Practise Physics <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>

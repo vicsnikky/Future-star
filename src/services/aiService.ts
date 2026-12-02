@@ -182,6 +182,43 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         approved: false,
         createdAt: new Date().toISOString()
       });
+    } else if (params.subject === 'Physics') {
+      const physPool = [
+        {
+          q: 'Which equation links kinetic energy (Ek), mass (m) and speed (v)?',
+          a: 'Ek = 0.5 × m × v²',
+          d: ['Ek = m × g × h', 'Ek = 0.5 × m × v', 'Ek = m × v²'],
+          exp: 'Kinetic energy equals 0.5 multiplied by mass multiplied by speed squared.'
+        },
+        {
+          q: 'A current of 3.0 A flows through a 12 Ω resistor. What is the potential difference across the resistor?',
+          a: '36 V',
+          d: ['4.0 V', '15 V', '0.25 V'],
+          exp: 'Using V = I × R: V = 3.0 A × 12 Ω = 36 V.'
+        },
+        {
+          q: 'Which type of nuclear radiation is stopped by a few centimetres of air or a sheet of paper?',
+          a: 'Alpha radiation',
+          d: ['Beta radiation', 'Gamma radiation', 'Neutron radiation'],
+          exp: 'Alpha particles have a large mass and +2 charge, making them strongly ionising with low penetrating power.'
+        }
+      ];
+      const pick = physPool[i % physPool.length];
+      const opts = [pick.a, ...pick.d].sort(() => Math.random() - 0.5);
+      result.push({
+        subject: 'Physics',
+        topic: activeTopic,
+        difficulty: params.difficulty,
+        educationLevel: edLevel,
+        questionText: pick.q,
+        options: opts,
+        correctAnswer: pick.a,
+        explanation: pick.exp,
+        stepByStepSolution: `Physics principle (${activeTopic}): ${pick.exp}`,
+        sourceType: 'ai_generated',
+        approved: false,
+        createdAt: new Date().toISOString()
+      });
     } else {
       const startLetterCode = 65 + (i % 15);
       const c1 = String.fromCharCode(startLetterCode);

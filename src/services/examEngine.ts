@@ -232,6 +232,118 @@ function generateLevelProceduralQuestion(
     };
   }
 
+  if (subject === 'Physics') {
+    const levelLabel =
+      levelKey === 'primary' ? 'Primary' :
+      levelKey === 'ks3' ? 'KS3' :
+      levelKey === 'gcse' ? 'GCSE' :
+      levelKey === 'alevel' ? 'A-Level' :
+      levelKey === 'higher' ? 'Higher-Adult' : 'All Levels';
+    const mode = counter % 4;
+    if (mode === 0) {
+      const mass = 2 + (counter % 8) * 2;
+      const speed = 3 + (counter % 5);
+      const ek = +(0.5 * mass * speed * speed).toFixed(1);
+      return {
+        id: `dyn-phys-${timestamp}-${counter}`,
+        subject: 'Physics',
+        topic: 'Energy Transfers & Kinetic Energy',
+        difficulty: levelKey === 'primary' ? 'Easy' : 'Medium',
+        educationLevel: levelLabel,
+        questionText: `A moving object has a mass of ${mass} kg and travels at a speed of ${speed} m/s. Calculate its kinetic energy. [Drill #${counter}]`,
+        options: shuffleArray([
+          `${ek} J`,
+          `${+(mass * speed).toFixed(1)} J`,
+          `${+(mass * speed * speed).toFixed(1)} J`,
+          `${+(ek + 12).toFixed(1)} J`
+        ]),
+        correctAnswer: `${ek} J`,
+        explanation: `Using Ek = 0.5 × m × v²: Ek = 0.5 × ${mass} × ${speed}² = ${ek} J.`,
+        stepByStepSolution: `Step 1: Use Ek = 0.5 × m × v².\nStep 2: Square the speed: ${speed}² = ${speed * speed}.\nStep 3: Ek = 0.5 × ${mass} × ${speed * speed} = ${ek} J.`,
+        sourceType: 'curated_seed',
+        approved: true,
+        tags: [levelLabel, 'Physics', 'Energy'],
+        createdAt: new Date().toISOString()
+      };
+    }
+    if (mode === 1) {
+      const current = 2 + (counter % 6);
+      const resistance = 4 + (counter % 7) * 2;
+      const pd = current * resistance;
+      return {
+        id: `dyn-phys-${timestamp}-${counter}`,
+        subject: 'Physics',
+        topic: 'Electricity & Circuits',
+        difficulty: 'Medium',
+        educationLevel: levelLabel,
+        questionText: `A component has a resistance of ${resistance} Ω and carries a current of ${current} A. What is the potential difference across the component? [Drill #${counter}]`,
+        options: shuffleArray([
+          `${pd} V`,
+          `${+(resistance / current).toFixed(2)} V`,
+          `${pd + 6} V`,
+          `${current + resistance} V`
+        ]),
+        correctAnswer: `${pd} V`,
+        explanation: `Using V = I × R: V = ${current} A × ${resistance} Ω = ${pd} V.`,
+        stepByStepSolution: `Step 1: Recall V = I × R.\nStep 2: Substitute I = ${current} A and R = ${resistance} Ω.\nStep 3: V = ${current} × ${resistance} = ${pd} V.`,
+        sourceType: 'curated_seed',
+        approved: true,
+        tags: [levelLabel, 'Physics', 'Electricity'],
+        createdAt: new Date().toISOString()
+      };
+    }
+    if (mode === 2) {
+      const freq = 50 + (counter % 5) * 25;
+      const wavelength = 2 + (counter % 4);
+      const speed = freq * wavelength;
+      return {
+        id: `dyn-phys-${timestamp}-${counter}`,
+        subject: 'Physics',
+        topic: 'Waves & Wave Speed',
+        difficulty: 'Medium',
+        educationLevel: levelLabel,
+        questionText: `A wave has a frequency of ${freq} Hz and a wavelength of ${wavelength} m. Calculate the wave speed. [Drill #${counter}]`,
+        options: shuffleArray([
+          `${speed} m/s`,
+          `${+(freq / wavelength).toFixed(1)} m/s`,
+          `${speed + 50} m/s`,
+          `${freq + wavelength} m/s`
+        ]),
+        correctAnswer: `${speed} m/s`,
+        explanation: `Using v = f × λ: wave speed = ${freq} Hz × ${wavelength} m = ${speed} m/s.`,
+        stepByStepSolution: `Step 1: Use wave equation v = f × λ.\nStep 2: v = ${freq} × ${wavelength} = ${speed} m/s.`,
+        sourceType: 'curated_seed',
+        approved: true,
+        tags: [levelLabel, 'Physics', 'Waves'],
+        createdAt: new Date().toISOString()
+      };
+    }
+    const mass = 400 + (counter % 5) * 200;
+    const acc = 1.5 + (counter % 4) * 0.5;
+    const force = +(mass * acc).toFixed(0);
+    return {
+      id: `dyn-phys-${timestamp}-${counter}`,
+      subject: 'Physics',
+      topic: 'Forces & Motion',
+      difficulty: 'Medium',
+      educationLevel: levelLabel,
+      questionText: `An object of mass ${mass} kg accelerates uniformly at ${acc} m/s². Calculate the resultant force acting on it. [Drill #${counter}]`,
+      options: shuffleArray([
+        `${force} N`,
+        `${+(mass / acc).toFixed(0)} N`,
+        `${Number(force) + 300} N`,
+        `${Math.max(100, Number(force) - 250)} N`
+      ]),
+      correctAnswer: `${force} N`,
+      explanation: `Using F = m × a: F = ${mass} kg × ${acc} m/s² = ${force} N.`,
+      stepByStepSolution: `Step 1: Recall Newton's Second Law F = m × a.\nStep 2: F = ${mass} × ${acc} = ${force} N.`,
+      sourceType: 'curated_seed',
+      approved: true,
+      tags: [levelLabel, 'Physics', 'Forces'],
+      createdAt: new Date().toISOString()
+    };
+  }
+
   // Verbal Reasoning
   const step = 2 + (counter % 6);
   const start = 5 + counter * 2;

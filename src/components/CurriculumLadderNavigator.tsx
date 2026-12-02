@@ -216,7 +216,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                    {(['Mathematics', 'English', 'Chemistry', 'Verbal Reasoning'] as ExamMode[]).map((subj) => (
+                    {(['Mathematics', 'English', 'Chemistry', 'Physics', 'Verbal Reasoning'] as ExamMode[]).map((subj) => (
                       <button
                         key={subj}
                         onClick={() => onSelectSubject(subj, activeStage.callToAction.examSetupLevel)}
@@ -276,7 +276,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                   Key Subjects & Curriculum Modules
                 </h4>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`grid grid-cols-1 ${activeStage.coreSubjects.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4`}>
                   {activeStage.coreSubjects.map((subj, idx) => (
                     <div
                       key={idx}

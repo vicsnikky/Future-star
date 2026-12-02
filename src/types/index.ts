@@ -1,5 +1,5 @@
-export type SubjectType = 'English' | 'Mathematics' | 'Verbal Reasoning' | 'Chemistry';
-export type ExamMode = 'English' | 'Mathematics' | 'Verbal Reasoning' | 'Chemistry' | 'Mixed';
+export type SubjectType = 'English' | 'Mathematics' | 'Verbal Reasoning' | 'Chemistry' | 'Physics';
+export type ExamMode = 'English' | 'Mathematics' | 'Verbal Reasoning' | 'Chemistry' | 'Physics' | 'Mixed';
 export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard';
 
 export type EducationLevelOption =

@@ -30,7 +30,7 @@ export interface CurriculumStage {
   callToAction: {
     label: string;
     actionType: 'exam_mode' | 'modal';
-    subject?: 'Mathematics' | 'English' | 'Verbal Reasoning' | 'Chemistry' | 'Mixed';
+    subject?: 'Mathematics' | 'English' | 'Verbal Reasoning' | 'Chemistry' | 'Physics' | 'Mixed';
     diagnosticLevel: DiagnosticLevelKey;
     examSetupLevel: string;
   };
@@ -234,7 +234,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       assessmentStandard: 'Ofqual Regulated Secondary & International Qualifications'
     },
     summary:
-      'Complete preparation for terminal secondary qualifications across AQA (8300 Maths, 8700/8702 English), Pearson Edexcel (1MA1), OCR, and IGCSEs—covering both Foundation and Higher tiers.',
+      'Complete preparation for terminal secondary qualifications across AQA (8300 Maths, 8462 Chemistry, 8463 Physics, 8700/8702 English), Pearson Edexcel (1MA1), OCR, and IGCSEs—covering both Foundation and Higher tiers.',
     coreSubjects: [
       {
         name: 'GCSE Mathematics (AQA 8300 / Edexcel 1MA1)',
@@ -270,6 +270,18 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         ],
         description:
           'Interactive test modules supported by an on-screen Periodic Table reference covering Foundation and Higher tiers.'
+      },
+      {
+        name: 'GCSE Physics (AQA 8463 Foundation & Higher)',
+        topics: [
+          'Energy Stores, Efficiency & Specific Heat Capacity',
+          'Circuits, Domestic Power & Particle Model',
+          'Atomic Radiation, Half-Life, Fission & Fusion',
+          'Forces, Momentum, Waves, Lenses & Transformers',
+          'Electromagnetism & Space Red-Shift Cosmology'
+        ],
+        description:
+          'Interactive test modules supported by an on-screen GCSE Physics Equations data sheet covering Foundation and Higher tiers.'
       }
     ],
     keyMilestones: [
