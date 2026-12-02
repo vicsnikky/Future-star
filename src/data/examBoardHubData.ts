@@ -53,8 +53,17 @@ export const EXAM_SPECIFICATIONS: ExamSpecification[] = [
     board: 'AQA',
     level: 'GCSE (Ages 14–16)',
     diagnosticTarget: 'GCSE',
-    assessmentStructure: '3 Written Papers (Paper 1: Non-Calculator, Papers 2 & 3: Calculator) • 1h 30m each • Graded 9–1',
+    assessmentStructure: '3 Written Assessments (Non-Calculator & Calculator Tiers) • 1h 30m each • Graded 9–1',
     keyTopics: ['Quadratics & Algebraic Fractions', 'Trigonometry & Circle Theorems', 'Surds & Indices', 'Conditional Probability']
+  },
+  {
+    code: 'AQA 8462',
+    title: 'GCSE Chemistry (Foundation & Higher)',
+    board: 'AQA',
+    level: 'GCSE (Ages 14–16)',
+    diagnosticTarget: 'AQA',
+    assessmentStructure: 'Atomic structure, quantitative chemistry, energetics, rates, organic & chemical analysis • Periodic Table insert provided',
+    keyTopics: ['Atomic Structure & Bonding', 'Quantitative Moles & Titrations', 'Electrolysis & Bond Energies', 'Hydrocarbons, Polymers & Analysis']
   },
   {
     code: 'AQA 8700 & 8702',
@@ -62,7 +71,7 @@ export const EXAM_SPECIFICATIONS: ExamSpecification[] = [
     board: 'AQA',
     level: 'GCSE (Ages 14–16)',
     diagnosticTarget: 'GCSE',
-    assessmentStructure: 'Language Paper 1 & 2 (Fiction & Non-Fiction) + Literature (Shakespeare, 19th-C Novel, Poetry)',
+    assessmentStructure: 'Language Components 1 & 2 (Fiction & Non-Fiction) + Literature (Shakespeare, 19th-C Novel, Poetry)',
     keyTopics: ['Critical Evaluation', 'Persuasive & Transactional Writing', 'Shakespearean Tragedy', 'Comparative Poetry Analysis']
   },
   {
@@ -239,6 +248,31 @@ export const REVISION_CHECKLISTS: RevisionChecklistCategory[] = [
         title: 'Shakespearean Context & Poetry Anthology Comparison',
         board: 'AQA 8702',
         description: 'Close quotation analysis and comparative thematic synthesis across set texts.'
+      }
+    ]
+  },
+  {
+    id: 'gcse-chemistry',
+    stageTitle: 'GCSE Chemistry (AQA 8462)',
+    stageBadge: 'Ages 14–16 • Foundation & Higher Chemistry',
+    topics: [
+      {
+        id: 'chk-chem-atomic',
+        title: 'Atomic Structure, Periodic Table & Chemical Bonding',
+        board: 'AQA 8462',
+        description: 'Isotopes, Mendeleev’s periodic predictions, ionic lattices, giant covalent graphite & intermolecular forces.'
+      },
+      {
+        id: 'chk-chem-quant',
+        title: 'Quantitative Chemistry, Titrations & Bond Energies',
+        board: 'AQA 8462',
+        description: 'Moles, molar concentrations (mol/dm³), percentage yield, atom economy, and ΔH bond energy calculations.'
+      },
+      {
+        id: 'chk-chem-organic',
+        title: 'Rates, Equilibrium, Organic Chemistry & Chemical Analysis',
+        board: 'AQA 8462',
+        description: 'Collision theory, Le Chatelier’s principle, hydrocarbons, polymers, chromatography Rf & ion identification.'
       }
     ]
   },

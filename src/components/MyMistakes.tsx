@@ -61,6 +61,7 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
   const mathMistakesCount = allMistakes.filter(m => m.question.subject === 'Mathematics').length;
   const englishMistakesCount = allMistakes.filter(m => m.question.subject === 'English').length;
   const vrMistakesCount = allMistakes.filter(m => m.question.subject === 'Verbal Reasoning').length;
+  const chemMistakesCount = allMistakes.filter(m => m.question.subject === 'Chemistry').length;
 
   return (
     <div className="space-y-6">
@@ -135,6 +136,16 @@ export const MyMistakes: React.FC<MyMistakesProps> = ({
           }`}
         >
           Verbal Reasoning ({vrMistakesCount})
+        </button>
+        <button
+          onClick={() => setSelectedSubject('Chemistry')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            selectedSubject === 'Chemistry'
+              ? 'bg-blue-900 dark:bg-blue-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          Chemistry ({chemMistakesCount})
         </button>
       </div>
 

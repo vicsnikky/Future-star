@@ -204,6 +204,50 @@ export const UK_CURRICULUM_CATEGORIES: Record<SubjectType, CurriculumCategory[]>
       examFocus: 'Entrance & Psychometric Tests',
       badgeColor: 'violet'
     }
+  ],
+  Chemistry: [
+    {
+      id: 'chem-atomic-bonding',
+      name: 'Atomic Structure, Periodic Table & Bonding',
+      description: 'Isotopes, electronic structure, Group 1/7/0 trends, ionic, covalent & metallic bonding',
+      examFocus: 'KS3, GCSE & A-Level Foundations',
+      badgeColor: 'blue'
+    },
+    {
+      id: 'chem-quantitative',
+      name: 'Quantitative Chemistry & Titrations',
+      description: 'Relative formula mass, moles, concentration (mol/dm³), percentage yield & atom economy',
+      examFocus: 'GCSE Foundation & Higher',
+      badgeColor: 'indigo'
+    },
+    {
+      id: 'chem-reactions-electrolysis',
+      name: 'Chemical Changes, Electrolysis & Energy',
+      description: 'Reactivity series, acids & salts, half-equations, cryolite electrolysis & bond energies',
+      examFocus: 'GCSE & AQA Science',
+      badgeColor: 'emerald'
+    },
+    {
+      id: 'chem-rates-equilibrium',
+      name: 'Rates of Reaction & Dynamic Equilibrium',
+      description: 'Collision theory, catalysts, tangents to gas curves, Haber process & Le Chatelier’s principle',
+      examFocus: 'GCSE Higher & Foundation',
+      badgeColor: 'purple'
+    },
+    {
+      id: 'chem-organic-polymers',
+      name: 'Organic Chemistry, Hydrocarbons & Polymers',
+      description: 'Crude oil fractional distillation, cracking, alkanes, alkenes, addition & condensation polymers',
+      examFocus: 'GCSE Chemistry',
+      badgeColor: 'amber'
+    },
+    {
+      id: 'chem-analysis-atmosphere',
+      name: 'Chemical Analysis, Atmosphere & Resources',
+      description: 'Flame tests, ion precipitates, chromatography Rf values, Earth’s atmosphere & alloys',
+      examFocus: 'GCSE Chemistry',
+      badgeColor: 'cyan'
+    }
   ]
 };
 

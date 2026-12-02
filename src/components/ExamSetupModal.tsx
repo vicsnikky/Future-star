@@ -226,12 +226,14 @@ export const ExamSetupModal: React.FC<ExamSetupModalProps> = ({
               Select Subject Area
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {(['Mathematics', 'English', 'Verbal Reasoning', 'Mixed'] as ExamMode[]).map((mode) => (
+              {(['Mathematics', 'English', 'Verbal Reasoning', 'Chemistry', 'Mixed'] as ExamMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => handleSubjectChange(mode)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    mode === 'Mixed' ? 'sm:col-span-2' : ''
+                  } ${
                     subject === mode
                       ? 'border-blue-900 dark:border-blue-500 bg-blue-50/80 dark:bg-blue-950/60 ring-2 ring-blue-900/20 dark:ring-blue-500/20'
                       : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800'
@@ -243,13 +245,15 @@ export const ExamSetupModal: React.FC<ExamSetupModalProps> = ({
                     </span>
                     {mode === 'Mixed' && (
                       <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300/60">
-                        All 3 Subjects
+                        All 3 Core Subjects
                       </span>
                     )}
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {mode === 'Mixed'
                       ? 'Maths + English + Logical/Verbal Reasoning combined'
+                      : mode === 'Chemistry'
+                      ? 'GCSE & AQA Chemistry (Atomic Structure, Quantitative, Organic & Analysis)'
                       : `Focused ${mode} assessment`}
                   </div>
                 </button>

@@ -600,7 +600,7 @@ export const SCHOOL_LEVEL_QUESTIONS: Question[] = [
   },
   {
     id: 'gcse-sci-02',
-    subject: 'Verbal Reasoning',
+    subject: 'Chemistry',
     topic: 'Giant Covalent Structures & Bonding (AQA Chemistry)',
     difficulty: 'Hard',
     questionText: 'Why is graphite capable of conducting electricity throughout its structure, whereas diamond is an electrical insulator?',

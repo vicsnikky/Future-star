@@ -30,7 +30,7 @@ export interface CurriculumStage {
   callToAction: {
     label: string;
     actionType: 'exam_mode' | 'modal';
-    subject?: 'Mathematics' | 'English' | 'Verbal Reasoning' | 'Mixed';
+    subject?: 'Mathematics' | 'English' | 'Verbal Reasoning' | 'Chemistry' | 'Mixed';
     diagnosticLevel: DiagnosticLevelKey;
     examSetupLevel: string;
   };
@@ -260,15 +260,16 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
           'Examines analytical reading, structural commentary, and high-impact transactional and creative writing.'
       },
       {
-        name: 'Quantitative Reasoning & Exam Technique',
+        name: 'GCSE Chemistry (AQA 8462 Foundation & Higher)',
         topics: [
-          'Multi-Step Applied Maths Problems',
-          'Conditional Probability Trees',
-          'Critical Evaluation & Precision',
-          'Time Management under JCQ Conditions'
+          'Atomic Structure, Periodic Table & Bonding',
+          'Quantitative Moles, Titrations & Percentage Yield',
+          'Electrolysis, Fuel Cells & Bond Energies',
+          'Rates, Reversible Equilibrium & Haber Process',
+          'Crude Oil, Polymers, Analysis & Atmosphere'
         ],
         description:
-          'Builds speed, method-mark discipline, and confidence across unseen high-tariff exam questions.'
+          'Interactive test modules supported by an on-screen Periodic Table reference covering Foundation and Higher tiers.'
       }
     ],
     keyMilestones: [

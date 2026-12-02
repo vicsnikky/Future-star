@@ -216,7 +216,7 @@ export const CurriculumLadderNavigator: React.FC<CurriculumLadderNavigatorProps>
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                    {(['Mathematics', 'English', 'Verbal Reasoning'] as ExamMode[]).map((subj) => (
+                    {(['Mathematics', 'English', 'Chemistry', 'Verbal Reasoning'] as ExamMode[]).map((subj) => (
                       <button
                         key={subj}
                         onClick={() => onSelectSubject(subj, activeStage.callToAction.examSetupLevel)}

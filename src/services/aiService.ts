@@ -145,6 +145,43 @@ function generateProceduralQuestions(params: GenerateQuestionsParams): Omit<Ques
         approved: false,
         createdAt: new Date().toISOString()
       });
+    } else if (params.subject === 'Chemistry') {
+      const chemTopics = [
+        {
+          q: 'Which subatomic particle determines the atomic number (proton number) and chemical identity of an element?',
+          a: 'Proton',
+          d: ['Neutron', 'Electron in outer shell', 'Nucleon sum'],
+          exp: 'The atomic number equals the number of protons in the nucleus of an atom.'
+        },
+        {
+          q: 'Why is cryolite added to aluminium oxide during industrial electrolysis?',
+          a: 'It lowers the melting point of the mixture, reducing energy costs',
+          d: ['It acts as an inert anode', 'It neutralises acidic oxygen gas', 'It increases the boiling point of aluminium'],
+          exp: 'Aluminium oxide has a very high melting point (>2000 °C). Dissolving it in molten cryolite lowers the melting point to ~950 °C, saving energy.'
+        },
+        {
+          q: 'What colour change is observed when bromine water is shaken with an unsaturated alkene?',
+          a: 'Orange/brown to colourless',
+          d: ['Colourless to lilac precipitate', 'Blue to brick-red precipitate', 'Green to orange'],
+          exp: 'Alkenes contain a C=C double bond that reacts rapidly by addition with bromine, decolourising orange bromine water to colourless.'
+        }
+      ];
+      const pick = chemTopics[i % chemTopics.length];
+      const opts = [pick.a, ...pick.d].sort(() => Math.random() - 0.5);
+      result.push({
+        subject: 'Chemistry',
+        topic: activeTopic,
+        difficulty: params.difficulty,
+        educationLevel: edLevel,
+        questionText: pick.q,
+        options: opts,
+        correctAnswer: pick.a,
+        explanation: pick.exp,
+        stepByStepSolution: `Chemistry principle (${activeTopic}): ${pick.exp}`,
+        sourceType: 'ai_generated',
+        approved: false,
+        createdAt: new Date().toISOString()
+      });
     } else {
       const startLetterCode = 65 + (i % 15);
       const c1 = String.fromCharCode(startLetterCode);

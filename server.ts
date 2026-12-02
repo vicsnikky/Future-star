@@ -135,6 +135,37 @@ function generateProceduralQuestions(params: {
         approved: false,
         createdAt: new Date().toISOString()
       });
+    } else if (subject === 'Chemistry') {
+      const chemPool = [
+        {
+          q: 'Which subatomic particle has a relative charge of +1 and a relative mass of 1?',
+          a: 'Proton',
+          d: ['Neutron', 'Electron', 'Alpha particle'],
+          exp: 'Protons reside in the nucleus with a relative charge of +1 and relative mass of 1.'
+        },
+        {
+          q: 'Which gas pops with a lighted splint?',
+          a: 'Hydrogen',
+          d: ['Oxygen', 'Carbon dioxide', 'Chlorine'],
+          exp: 'Hydrogen burns rapidly with oxygen in the air, producing a characteristic squeaky pop.'
+        }
+      ];
+      const pick = chemPool[i % chemPool.length];
+      const opts = [pick.a, ...pick.d].sort(() => Math.random() - 0.5);
+      result.push({
+        subject: 'Chemistry',
+        topic: topic || 'Atomic Structure & Analysis',
+        difficulty,
+        educationLevel,
+        questionText: pick.q,
+        options: opts,
+        correctAnswer: pick.a,
+        explanation: pick.exp,
+        stepByStepSolution: `Chemistry verification: ${pick.exp}`,
+        sourceType: 'ai_generated',
+        approved: false,
+        createdAt: new Date().toISOString()
+      });
     } else {
       const startLetterCode = 65 + (i % 15);
       const c1 = String.fromCharCode(startLetterCode);
@@ -366,7 +397,7 @@ Ensure:
 3. correctAnswer: The accurate answer matching one of the options
 4. explanation: Clear, accurate reasoning appropriate to the paper's level
 5. stepByStepSolution: Clear step-by-step working
-6. subject: Exactly one of "English", "Mathematics", "Verbal Reasoning"
+6. subject: Exactly one of "English", "Mathematics", "Verbal Reasoning", "Chemistry"
 7. topic: Topic or concept being tested
 8. difficulty: "Easy", "Medium", or "Hard"
 9. educationLevel: Best matching stage such as "Primary", "KS3", "GCSE", "A-Level", "Higher-Adult", or "${educationLevel}"
@@ -401,7 +432,7 @@ If the document contains only a few questions, extract all of them. If none can 
             correctAnswer: { type: Type.STRING },
             explanation: { type: Type.STRING },
             stepByStepSolution: { type: Type.STRING },
-            subject: { type: Type.STRING, enum: ['English', 'Mathematics', 'Verbal Reasoning'] },
+            subject: { type: Type.STRING, enum: ['English', 'Mathematics', 'Verbal Reasoning', 'Chemistry'] },
             topic: { type: Type.STRING },
             difficulty: { type: Type.STRING, enum: ['Easy', 'Medium', 'Hard'] },
             educationLevel: { type: Type.STRING }
@@ -412,8 +443,8 @@ If the document contains only a few questions, extract all of them. If none can 
 
       if (!Array.isArray(parsedQuestions) || parsedQuestions.length === 0) {
         parsedQuestions = generateProceduralQuestions({
-          subject: fileName.toLowerCase().includes('english') ? 'English' : fileName.toLowerCase().includes('verbal') ? 'Verbal Reasoning' : 'Mathematics',
-          topic: 'Past Paper Extraction',
+          subject: fileName.toLowerCase().includes('chem') ? 'Chemistry' : fileName.toLowerCase().includes('english') ? 'English' : fileName.toLowerCase().includes('verbal') ? 'Verbal Reasoning' : 'Mathematics',
+          topic: 'Paper Extraction',
           difficulty: 'Medium',
           educationLevel,
           count: 5

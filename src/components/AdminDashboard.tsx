@@ -408,6 +408,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <option value="Mathematics">Mathematics</option>
                 <option value="English">English</option>
                 <option value="Verbal Reasoning">Verbal Reasoning</option>
+                <option value="Chemistry">Chemistry</option>
               </select>
 
               <select
@@ -613,6 +614,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="Mathematics">Mathematics</option>
                     <option value="English">English</option>
                     <option value="Verbal Reasoning">Verbal Reasoning</option>
+                    <option value="Chemistry">Chemistry</option>
                   </select>
                 </div>
 

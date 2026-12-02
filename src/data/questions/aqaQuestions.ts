@@ -12,6 +12,12 @@ import {
   AQA_NOV2025_3F_QUESTIONS,
   AQA_NOV2025_3H_QUESTIONS
 } from './aqaNov2025Paper3';
+import {
+  AQA_CHEM_F_A_QUESTIONS,
+  AQA_CHEM_H_A_QUESTIONS,
+  AQA_CHEM_F_B_QUESTIONS,
+  AQA_CHEM_H_B_QUESTIONS
+} from './aqaChemistryQuestions';
 
 export interface AqaQuestionSet {
   id: string;
@@ -20,6 +26,7 @@ export interface AqaQuestionSet {
   questionCount: number;
   badge: string;
   topic: string;
+  subjectArea?: 'Mathematics' | 'Chemistry';
   tier?: 'Foundation' | 'Higher' | 'Foundation/Higher';
   calculator?: boolean;
   questions: Question[];
@@ -1573,9 +1580,58 @@ export const AQA_MODULAR_SETS: AqaQuestionSet[] = [
     questionCount: AQA_NOV2025_3H_QUESTIONS.length,
     badge: '24 Questions • Higher • Calculator',
     topic: 'Higher Calculator Set B',
+    subjectArea: 'Mathematics',
     tier: 'Higher',
     calculator: true,
     questions: AQA_NOV2025_3H_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-chem-f-a',
+    title: 'GCSE & AQA Chemistry Foundation Set A',
+    description: 'GCSE & AQA Chemistry Foundation test covering atomic structure, equations, calorimetry profiles, fuel cells, titrations, electrolysis, nanoparticles & separation.',
+    questionCount: AQA_CHEM_F_A_QUESTIONS.length,
+    badge: `${AQA_CHEM_F_A_QUESTIONS.length} Questions • Chemistry • Foundation`,
+    topic: 'Chemistry: Bonding, Electrolysis & Energy',
+    subjectArea: 'Chemistry',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_CHEM_F_A_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-chem-h-a',
+    title: 'GCSE & AQA Chemistry Higher Set A',
+    description: 'GCSE & AQA Chemistry Higher test covering Mendeleev & isotopes, CaS ionic lattices, atom economy, halogen displacement, half-equations, bond energies & titrations.',
+    questionCount: AQA_CHEM_H_A_QUESTIONS.length,
+    badge: `${AQA_CHEM_H_A_QUESTIONS.length} Questions • Chemistry • Higher`,
+    topic: 'Chemistry: Quantitative, Bonding & Energetics',
+    subjectArea: 'Chemistry',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_CHEM_H_A_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-chem-f-b',
+    title: 'GCSE & AQA Chemistry Foundation Set B',
+    description: 'GCSE & AQA Chemistry Foundation test covering flame & anion tests, alkanes/alkenes, cracking, reversible reactions, Haber NPK, chromatography Rf, atmosphere & alloys.',
+    questionCount: AQA_CHEM_F_B_QUESTIONS.length,
+    badge: `${AQA_CHEM_F_B_QUESTIONS.length} Questions • Chemistry • Foundation`,
+    topic: 'Chemistry: Organic, Analysis & Atmosphere',
+    subjectArea: 'Chemistry',
+    tier: 'Foundation',
+    calculator: true,
+    questions: AQA_CHEM_F_B_QUESTIONS
+  },
+  {
+    id: 'aqa-gcse-chem-h-b',
+    title: 'GCSE & AQA Chemistry Higher Set B',
+    description: 'GCSE & AQA Chemistry Higher test covering sea water analysis, fractional distillation, LCAs, gas volumes, Al³⁺ excess NaOH, condensation polymers, tangents & Le Chatelier.',
+    questionCount: AQA_CHEM_H_B_QUESTIONS.length,
+    badge: `${AQA_CHEM_H_B_QUESTIONS.length} Questions • Chemistry • Higher`,
+    topic: 'Chemistry: Rates, Equilibrium, Polymers & Earth',
+    subjectArea: 'Chemistry',
+    tier: 'Higher',
+    calculator: true,
+    questions: AQA_CHEM_H_B_QUESTIONS
   }
 ];
 
@@ -1593,5 +1649,9 @@ export const ALL_AQA_QUESTIONS: Question[] = deduplicateQuestions([
   ...AQA_NOV2025_2F_QUESTIONS,
   ...AQA_NOV2025_2H_QUESTIONS,
   ...AQA_NOV2025_3F_QUESTIONS,
-  ...AQA_NOV2025_3H_QUESTIONS
+  ...AQA_NOV2025_3H_QUESTIONS,
+  ...AQA_CHEM_F_A_QUESTIONS,
+  ...AQA_CHEM_H_A_QUESTIONS,
+  ...AQA_CHEM_F_B_QUESTIONS,
+  ...AQA_CHEM_H_B_QUESTIONS
 ]);

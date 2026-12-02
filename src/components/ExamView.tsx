@@ -11,10 +11,12 @@ import {
   Sun,
   Coffee,
   Play,
-  Pause
+  Pause,
+  Atom
 } from 'lucide-react';
 import { ExamAttempt, Question } from '../types';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
+import { PeriodicTableModal } from './PeriodicTableModal';
 import { sanitizeQuestion } from '../services/questionSanitizer';
 
 interface ExamViewProps {
@@ -35,6 +37,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
+  const [showPeriodicTable, setShowPeriodicTable] = useState(false);
   const [showWarning, setShowWarning] = useState<string | null>(null);
 
   const isMixedExam = exam.subject === 'Mixed' || exam.totalQuestions > 50;
@@ -223,6 +226,7 @@ export const ExamView: React.FC<ExamViewProps> = ({
       if (e.key === 'Escape') {
         setShowConfirmModal(false);
         setShowShortcutsModal(false);
+        setShowPeriodicTable(false);
         return;
       }
 
@@ -405,6 +409,21 @@ export const ExamView: React.FC<ExamViewProps> = ({
               >
                 <Coffee className="w-3.5 h-3.5 text-amber-300" />
                 <span>Take 5m Break</span>
+              </button>
+            )}
+
+            {(exam.subject === 'Chemistry' ||
+              currentQ?.subject === 'Chemistry' ||
+              (exam.schoolLevel?.toLowerCase().includes('gcse') ?? false)) && (
+              <button
+                type="button"
+                id="exam-header-periodic-table-btn"
+                onClick={() => setShowPeriodicTable(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/90 hover:bg-cyan-500 text-white text-xs font-bold border border-cyan-400/40 transition-all shadow-xs cursor-pointer"
+                title="Open GCSE Periodic Table Data Sheet"
+              >
+                <Atom className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Periodic Table</span>
               </button>
             )}
 
@@ -961,6 +980,12 @@ export const ExamView: React.FC<ExamViewProps> = ({
         onClose={() => setShowShortcutsModal(false)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={onToggleDarkMode || (() => {})}
+      />
+
+      {/* GCSE Periodic Table Data Sheet Modal */}
+      <PeriodicTableModal
+        isOpen={showPeriodicTable}
+        onClose={() => setShowPeriodicTable(false)}
       />
     </div>
   );

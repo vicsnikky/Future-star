@@ -191,6 +191,47 @@ function generateLevelProceduralQuestion(
     };
   }
 
+  if (subject === 'Chemistry') {
+    const chemMolarDrills = [
+      { formula: 'H₂O', mr: 18, mass: 36, moles: 2, detail: 'H = 1, O = 16 -> Mr(H₂O) = 2(1) + 16 = 18' },
+      { formula: 'CO₂', mr: 44, mass: 88, moles: 2, detail: 'C = 12, O = 16 -> Mr(CO₂) = 12 + 2(16) = 44' },
+      { formula: 'NH₃', mr: 17, mass: 51, moles: 3, detail: 'N = 14, H = 1 -> Mr(NH₃) = 14 + 3(1) = 17' },
+      { formula: 'CaCO₃', mr: 100, mass: 250, moles: 2.5, detail: 'Ca = 40, C = 12, O = 16 -> Mr(CaCO₃) = 40 + 12 + 48 = 100' },
+      { formula: 'NaOH', mr: 40, mass: 80, moles: 2, detail: 'Na = 23, O = 16, H = 1 -> Mr(NaOH) = 23 + 16 + 1 = 40' }
+    ];
+    const drill = chemMolarDrills[(counter - 1) % chemMolarDrills.length];
+    const mult = 1 + (counter % 3);
+    const sampleMass = drill.mass * mult;
+    const molesAns = +(drill.moles * mult).toFixed(2);
+    const levelLabel =
+      levelKey === 'primary' ? 'Primary' :
+      levelKey === 'ks3' ? 'KS3' :
+      levelKey === 'alevel' ? 'A-Level' :
+      levelKey === 'higher' ? 'Higher-Adult' : 'GCSE';
+
+    return {
+      id: `dyn-chem-${timestamp}-${counter}`,
+      subject: 'Chemistry',
+      topic: 'Quantitative Chemistry & Moles',
+      difficulty: levelKey === 'ks3' || levelKey === 'primary' ? 'Medium' : 'Hard',
+      educationLevel: levelLabel,
+      questionText: `Calculate the number of moles in ${sampleMass} g of ${drill.formula} (M_r = ${drill.mr}). [Drill #${counter}]`,
+      options: shuffleArray([
+        `${molesAns} mol`,
+        `${+(molesAns * 2).toFixed(2)} mol`,
+        `${+(molesAns + 0.5).toFixed(2)} mol`,
+        `${Math.max(0.25, +(molesAns / 2).toFixed(2))} mol`
+      ]),
+      correctAnswer: `${molesAns} mol`,
+      explanation: `Moles = Mass ÷ Relative Formula Mass (Mr) = ${sampleMass} ÷ ${drill.mr} = ${molesAns} mol.`,
+      stepByStepSolution: `Step 1: ${drill.detail}.\nStep 2: Use moles = mass / Mr = ${sampleMass} / ${drill.mr} = ${molesAns} mol.`,
+      sourceType: 'curated_seed',
+      approved: true,
+      tags: [levelLabel, 'Chemistry', 'Quantitative Chemistry'],
+      createdAt: new Date().toISOString()
+    };
+  }
+
   // Verbal Reasoning
   const step = 2 + (counter % 6);
   const start = 5 + counter * 2;

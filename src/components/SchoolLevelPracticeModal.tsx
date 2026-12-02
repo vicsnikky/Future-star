@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Award, Layers, MessageCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Award, Layers, MessageCircle, Atom } from 'lucide-react';
 import { SCHOOL_LEVEL_QUESTIONS } from '../data/questions/schoolLevelQuestions';
 import { ALL_AQA_QUESTIONS, AQA_MODULAR_SETS } from '../data/questions/aqaQuestions';
 import { Question } from '../types';
+import { PeriodicTableModal } from './PeriodicTableModal';
 
 export type PracticeLevelType = 'Primary' | 'KS3' | 'GCSE' | 'AQA' | 'A-Level' | 'Higher-Adult';
 
@@ -21,6 +22,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<PracticeLevelType>(defaultLevel);
   const [selectedAqaSetId, setSelectedAqaSetId] = useState<string>(defaultAqaSetId || 'all');
+  const [aqaFilter, setAqaFilter] = useState<'All' | 'Mathematics' | 'Chemistry'>('All');
+  const [showPeriodicTable, setShowPeriodicTable] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -30,6 +33,12 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       setSelectedLevel(defaultLevel);
     }
     setSelectedAqaSetId(defaultAqaSetId || 'all');
+    if (defaultAqaSetId?.startsWith('aqa-gcse-chem')) {
+      setAqaFilter('Chemistry');
+    } else {
+      setAqaFilter('All');
+    }
+    setShowPeriodicTable(false);
     setCurrentQuestionIndex(0);
     setUserAnswers({});
     setIsSubmitted(false);
@@ -46,6 +55,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
   if (selectedLevel === 'AQA') {
     if (selectedAqaSetId === 'all') {
       questions = ALL_AQA_QUESTIONS;
+    } else if (selectedAqaSetId === 'chem-all') {
+      questions = ALL_AQA_QUESTIONS.filter((q) => q.subject === 'Chemistry');
     } else {
       const targetSet = AQA_MODULAR_SETS.find((s) => s.id === selectedAqaSetId);
       questions = targetSet ? targetSet.questions : ALL_AQA_QUESTIONS;
@@ -53,6 +64,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
   } else if (selectedLevel === 'GCSE') {
     if (selectedAqaSetId === 'gcse-all') {
       questions = [...gcseCoreQuestions, ...ALL_AQA_QUESTIONS];
+    } else if (selectedAqaSetId === 'chem-all') {
+      questions = ALL_AQA_QUESTIONS.filter((q) => q.subject === 'Chemistry');
     } else if (selectedAqaSetId !== 'all') {
       const targetSet = AQA_MODULAR_SETS.find((s) => s.id === selectedAqaSetId);
       questions = targetSet ? targetSet.questions : gcseCoreQuestions;
@@ -87,6 +100,7 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
   const handleLevelChange = (lvl: PracticeLevelType) => {
     setSelectedLevel(lvl);
     setSelectedAqaSetId('all');
+    setAqaFilter('All');
     handleReset();
   };
 
@@ -94,6 +108,11 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
     setSelectedAqaSetId(setId);
     handleReset();
   };
+
+  const filteredAqaSets = AQA_MODULAR_SETS.filter(
+    (s) => aqaFilter === 'All' || (s.subjectArea || 'Mathematics') === aqaFilter
+  );
+  const totalChemCount = ALL_AQA_QUESTIONS.filter((q) => q.subject === 'Chemistry').length;
 
   let score = 0;
   if (questions.length > 0) {
@@ -123,8 +142,8 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
       badge: 'GCSE 9–1 Tier',
     },
     AQA: {
-      title: `GCSE & AQA 8300 Assessment Bank (${totalAqaCount} Questions)`,
-      standards: 'Unified GCSE & AQA Foundation & Higher Tiers (Calculator, Non-Calculator & Topic Sets)',
+      title: `GCSE & AQA Assessment Bank (${totalAqaCount} Questions)`,
+      standards: 'Unified GCSE & AQA Mathematics (8300) and Chemistry (8462) • Foundation & Higher Tiers',
       badge: 'GCSE & AQA Test',
     },
     'A-Level': {
@@ -156,13 +175,26 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
               <span className="text-xs text-slate-400 font-medium">All-Ages Diagnostic & Practice</span>
             </div>
 
-            <button
-              onClick={onClose}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-lg font-bold cursor-pointer"
-              aria-label="Close"
-            >
-              ✕
-            </button>
+            <div className="flex items-center gap-2">
+              {(selectedLevel === 'GCSE' || selectedLevel === 'AQA' || activeQuestion?.subject === 'Chemistry') && (
+                <button
+                  type="button"
+                  onClick={() => setShowPeriodicTable(true)}
+                  className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/30 text-cyan-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  title="Open GCSE Periodic Table & Insert"
+                >
+                  <Atom className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Periodic Table</span>
+                </button>
+              )}
+              <button
+                onClick={onClose}
+                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-lg font-bold cursor-pointer"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black">{levelInfo.title}</h2>
@@ -198,12 +230,37 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
           {/* Sub-selector when GCSE or AQA is active */}
           {(selectedLevel === 'AQA' || selectedLevel === 'GCSE') && (
             <div className="mt-3 pt-3 border-t border-slate-800/80">
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-blue-400" />
-                Select GCSE & AQA Test Module:
+              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between flex-wrap gap-2">
+                <span className="flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-blue-400" />
+                  Select GCSE & AQA Test Module:
+                </span>
+                <div className="flex items-center gap-1 bg-slate-800 p-0.5 rounded-lg">
+                  {(['All', 'Mathematics', 'Chemistry'] as const).map((subj) => (
+                    <button
+                      key={subj}
+                      type="button"
+                      onClick={() => {
+                        setAqaFilter(subj);
+                        if (subj === 'Chemistry') {
+                          handleAqaSetChange('aqa-gcse-chem-f-a');
+                        } else if (subj === 'Mathematics' && selectedAqaSetId.startsWith('aqa-gcse-chem')) {
+                          handleAqaSetChange('aqa-gcse-f-noncalc');
+                        }
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer ${
+                        aqaFilter === subj
+                          ? 'bg-cyan-600 text-white'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {subj === 'Mathematics' ? 'Maths' : subj}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                {selectedLevel === 'GCSE' && (
+                {selectedLevel === 'GCSE' && aqaFilter === 'All' && (
                   <button
                     type="button"
                     onClick={() => handleAqaSetChange('all')}
@@ -216,19 +273,33 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
                     Multi-Subject Checkpoint ({gcseCoreQuestions.length} Qs)
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => handleAqaSetChange(selectedLevel === 'GCSE' ? 'gcse-all' : 'all')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                    (selectedLevel === 'AQA' && selectedAqaSetId === 'all') ||
-                    (selectedLevel === 'GCSE' && selectedAqaSetId === 'gcse-all')
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  All GCSE & AQA Sets ({selectedLevel === 'GCSE' ? gcseCoreQuestions.length + totalAqaCount : totalAqaCount} Qs)
-                </button>
-                {AQA_MODULAR_SETS.map((set) => (
+                {aqaFilter === 'Chemistry' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAqaSetChange('chem-all')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      selectedAqaSetId === 'chem-all'
+                        ? 'bg-cyan-600 text-white'
+                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    All Chemistry Sets ({totalChemCount} Qs)
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleAqaSetChange(selectedLevel === 'GCSE' ? 'gcse-all' : 'all')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      (selectedLevel === 'AQA' && selectedAqaSetId === 'all') ||
+                      (selectedLevel === 'GCSE' && selectedAqaSetId === 'gcse-all')
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    All GCSE & AQA Sets ({selectedLevel === 'GCSE' ? gcseCoreQuestions.length + totalAqaCount : totalAqaCount} Qs)
+                  </button>
+                )}
+                {filteredAqaSets.map((set) => (
                   <button
                     key={set.id}
                     type="button"
@@ -475,6 +546,11 @@ export const SchoolLevelPracticeModal: React.FC<SchoolLevelPracticeModalProps> =
           )}
         </div>
       </div>
+
+      <PeriodicTableModal
+        isOpen={showPeriodicTable}
+        onClose={() => setShowPeriodicTable(false)}
+      />
     </div>
   );
 };
