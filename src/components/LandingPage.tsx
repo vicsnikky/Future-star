@@ -16,9 +16,11 @@ import {
   Award,
   Clock,
   BookOpen,
-  FileText
+  FileText,
+  Gamepad2
 } from 'lucide-react';
-import { ExamMode } from '../types';
+import { ArcadeGameId, ExamMode } from '../types';
+import { ARCADE_GAMES } from '../data/arcadeContent';
 import { CurriculumLadderNavigator } from './CurriculumLadderNavigator';
 import { CURRICULUM_STAGES } from '../data/curriculumStages';
 import { ExamBoardHub } from './ExamBoardHub';
@@ -31,6 +33,7 @@ interface LandingPageProps {
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
   onOpenShortcuts?: () => void;
+  onOpenArcade?: (gameId?: ArcadeGameId, level?: string) => void;
 }
 
 const TUTOR_WHATSAPP_LINK =
@@ -43,6 +46,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   isDarkMode = false,
   onToggleDarkMode,
   onOpenShortcuts,
+  onOpenArcade,
 }) => {
   const [selectedStageId, setSelectedStageId] = useState<string>('primary-education');
   const [subjectLevelFilter, setSubjectLevelFilter] = useState<string>('All Levels (Mixed Progression)');
@@ -161,20 +165,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Mixed Assessments
             </button>
             <button
+              onClick={() => scrollToSection('arcade-section')}
+              className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer text-blue-900 dark:text-blue-300 font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              <span>Play &amp; Learn</span>
+            </button>
+            <button
               onClick={() => scrollToSection('tutoring-section')}
-              className="px-3 py-2 rounded-lg hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer text-emerald-700 dark:text-emerald-400 font-bold"
+              className="px-3 py-2 rounded-lg hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer text-emerald-700 dark:text-emerald-400 font-bold whitespace-nowrap shrink-0"
             >
               1-on-1 Tutoring
             </button>
             <button
-              onClick={() => scrollToSection('how-it-works-section')}
-              className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
-            >
-              How It Works
-            </button>
-            <button
               onClick={() => scrollToSection('faqs-section')}
-              className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-lg hover:text-blue-900 dark:hover:text-blue-300 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               FAQs
             </button>
@@ -278,6 +283,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Mixed Assessments
               </button>
               <button
+                onClick={() => scrollToSection('arcade-section')}
+                className="text-left py-2 px-3 text-blue-900 dark:text-blue-300 font-bold cursor-pointer flex items-center gap-2"
+              >
+                <Gamepad2 className="w-4 h-4" />
+                <span>Play &amp; Learn Arcade</span>
+              </button>
+              <button
                 onClick={() => scrollToSection('tutoring-section')}
                 className="text-left py-2 px-3 text-emerald-700 dark:text-emerald-400 font-bold cursor-pointer"
               >
@@ -326,6 +338,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Start Assessment Practice
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {onOpenArcade && (
+              <button
+                id="hero-open-arcade-btn"
+                onClick={() => onOpenArcade()}
+                className="w-full sm:w-auto px-7 py-3.5 text-base font-bold rounded-xl bg-white dark:bg-slate-800 border-2 border-blue-900/20 dark:border-blue-500/40 text-blue-950 dark:text-blue-100 hover:border-blue-900 dark:hover:border-blue-400 shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Gamepad2 className="w-5 h-5 text-blue-800 dark:text-blue-300" />
+                <span>Play &amp; Learn Arcade</span>
+              </button>
+            )}
 
             <a
               id="hero-book-tutoring-btn"
@@ -676,6 +699,66 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Play & Learn Arcade Showcase Section */}
+      {onOpenArcade && (
+        <section id="arcade-section" className="py-16 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-900 dark:text-blue-300">
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>Interactive Game-Based Learning · Ages 4 to 18+</span>
+                </div>
+                <h2 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                  Play &amp; Learn Arcade
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Turn revision into short, focused challenges across Mathematics, English, Verbal Reasoning, Chemistry, and Physics—with worked solutions whenever you miss a question.
+                </p>
+              </div>
+              <button
+                id="landing-open-full-arcade-btn"
+                type="button"
+                onClick={() => onOpenArcade(undefined, subjectLevelFilter)}
+                className="min-h-[44px] px-6 py-3 rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 text-white font-bold text-sm flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
+              >
+                <span>Explore All 5 Games</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {ARCADE_GAMES.map((game) => (
+                <div
+                  key={game.id}
+                  className="p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 flex flex-col justify-between gap-4 transition-colors"
+                >
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-blue-800 dark:text-blue-300">
+                      {game.subtitle} · {game.estimatedTime}
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
+                      {game.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {game.tagline}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenArcade(game.id, subjectLevelFilter)}
+                    className="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-blue-600 text-slate-900 dark:text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <span>Play {game.title}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* How It Works Section */}
       <section id="how-it-works-section" className="py-16 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800">

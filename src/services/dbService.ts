@@ -12,14 +12,25 @@ import {
   limit
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { Question, ExamAttempt, PdfDocument, ExamDifficultyConfig, UserProfile } from '../types';
+import {
+  Question,
+  ExamAttempt,
+  PdfDocument,
+  ExamDifficultyConfig,
+  UserProfile,
+  ArcadeStats,
+  ArcadeBadgeId,
+  ArcadeGameId
+} from '../types';
 import { SEED_QUESTIONS } from '../data/seedQuestions';
+import { createInitialArcadeStats } from '../data/arcadeContent';
 import { sanitizeQuestion, normalizeQuestionText } from './questionSanitizer';
 
 const QUESTIONS_COLLECTION = 'questions';
 const EXAMS_COLLECTION = 'exam_attempts';
 const PDFS_COLLECTION = 'pdf_documents';
 const CONFIG_COLLECTION = 'system_config';
+const ARCADE_COLLECTION = 'arcade_profiles';
 
 export const DEFAULT_PAST_PAPERS: PdfDocument[] = [
   {
@@ -389,3 +400,133 @@ export async function saveExamConfig(cfg: ExamDifficultyConfig): Promise<void> {
   const docRef = doc(db, CONFIG_COLLECTION, 'exam_settings');
   await setDoc(docRef, cfg, { merge: true });
 }
+
+// 13. Play & Learn Arcade profile stats (Firestore for registered users + localStorage for offline/guests)
+export function evaluateArcadeBadges(
+  stats: ArcadeStats,
+  latestGameId?: ArcadeGameId,
+  latestScore?: number
+): ArcadeBadgeId[] {
+  const earned = new Set<ArcadeBadgeId>(stats.unlockedBadges || []);
+  if (stats.gamesPlayed >= 1) earned.add('first_run');
+  if (stats.bestStreak >= 5) earned.add('streak_5');
+  if (stats.bestStreak >= 12) earned.add('streak_12');
+  if (stats.totalXp >= 500) earned.add('xp_500');
+  if (stats.totalXp >= 2000) earned.add('xp_2000');
+
+  if (latestGameId === 'pair_match' && (latestScore || 0) >= 200) earned.add('speed_matcher');
+  if (latestGameId === 'science_hunter' && (latestScore || 0) >= 240) earned.add('science_scout');
+  if (latestGameId === 'cipher_breaker' && (latestScore || 0) >= 200) earned.add('cipher_master');
+  if (latestGameId === 'survival_ladder' && (latestScore || 0) >= 300) earned.add('survivor_tier3');
+
+  if ((stats.highScores.pair_match || 0) >= 200) earned.add('speed_matcher');
+  if ((stats.highScores.science_hunter || 0) >= 240) earned.add('science_scout');
+  if ((stats.highScores.cipher_breaker || 0) >= 200) earned.add('cipher_master');
+  if ((stats.highScores.survival_ladder || 0) >= 300) earned.add('survivor_tier3');
+
+  return Array.from(earned);
+}
+
+export async function getArcadeStats(uid: string, isRegistered: boolean): Promise<ArcadeStats> {
+  const localKey = `fs_arcade_stats_${uid}`;
+  let localStats: ArcadeStats = createInitialArcadeStats(uid);
+
+  try {
+    const raw = localStorage.getItem(localKey);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ArcadeStats>;
+      localStats = {
+        ...createInitialArcadeStats(uid),
+        ...parsed,
+        uid,
+        highScores: {
+          ...createInitialArcadeStats(uid).highScores,
+          ...(parsed.highScores || {})
+        },
+        unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [],
+        recentMissed: Array.isArray(parsed.recentMissed) ? parsed.recentMissed : []
+      };
+    }
+  } catch {
+    // ignore corrupted local storage
+  }
+
+  if (isRegistered) {
+    try {
+      const docRef = doc(db, ARCADE_COLLECTION, uid);
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        const remote = snap.data() as Partial<ArcadeStats>;
+        const merged: ArcadeStats = {
+          uid,
+          totalXp: Math.max(localStats.totalXp, remote.totalXp || 0),
+          gamesPlayed: Math.max(localStats.gamesPlayed, remote.gamesPlayed || 0),
+          bestStreak: Math.max(localStats.bestStreak, remote.bestStreak || 0),
+          highScores: {
+            streak_sprint: Math.max(localStats.highScores.streak_sprint, remote.highScores?.streak_sprint || 0),
+            pair_match: Math.max(localStats.highScores.pair_match, remote.highScores?.pair_match || 0),
+            science_hunter: Math.max(localStats.highScores.science_hunter, remote.highScores?.science_hunter || 0),
+            survival_ladder: Math.max(localStats.highScores.survival_ladder, remote.highScores?.survival_ladder || 0),
+            cipher_breaker: Math.max(localStats.highScores.cipher_breaker, remote.highScores?.cipher_breaker || 0)
+          },
+          unlockedBadges: Array.from(
+            new Set([
+              ...(localStats.unlockedBadges || []),
+              ...(Array.isArray(remote.unlockedBadges) ? remote.unlockedBadges : [])
+            ])
+          ),
+          lastPlayedAt: remote.lastPlayedAt || localStats.lastPlayedAt,
+          recentMissed:
+            (localStats.recentMissed?.length || 0) >= (remote.recentMissed?.length || 0)
+              ? localStats.recentMissed
+              : remote.recentMissed || []
+        };
+        return merged;
+      }
+    } catch (e) {
+      console.warn('Firestore arcade stats fallback to local cache:', e);
+    }
+  }
+
+  return localStats;
+}
+
+export async function saveArcadeStats(stats: ArcadeStats, isRegistered: boolean): Promise<void> {
+  const localKey = `fs_arcade_stats_${stats.uid}`;
+  const trimmedMissed = (stats.recentMissed || []).slice(0, 20);
+  const cleanPayload: ArcadeStats = {
+    uid: stats.uid,
+    totalXp: stats.totalXp,
+    gamesPlayed: stats.gamesPlayed,
+    bestStreak: stats.bestStreak,
+    highScores: stats.highScores,
+    unlockedBadges: stats.unlockedBadges,
+    lastPlayedAt: stats.lastPlayedAt || new Date().toISOString(),
+    recentMissed: trimmedMissed.map(item => ({
+      id: item.id,
+      gameId: item.gameId,
+      subject: item.subject,
+      topic: item.topic,
+      prompt: item.prompt,
+      userAnswer: item.userAnswer,
+      correctAnswer: item.correctAnswer,
+      explanation: item.explanation
+    }))
+  };
+
+  try {
+    localStorage.setItem(localKey, JSON.stringify({ ...stats, recentMissed: trimmedMissed }));
+  } catch (err) {
+    console.warn('LocalStorage arcade save error:', err);
+  }
+
+  if (isRegistered) {
+    try {
+      const docRef = doc(db, ARCADE_COLLECTION, stats.uid);
+      await setDoc(docRef, cleanPayload, { merge: true });
+    } catch (err) {
+      console.warn('Firestore arcade save warning (saved locally):', err);
+    }
+  }
+}
+

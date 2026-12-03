@@ -12,29 +12,37 @@ import {
   ChevronRight,
   Target,
   BarChart3,
-  ArrowUpRight
+  ArrowUpRight,
+  Gamepad2,
+  Flame,
+  Trophy
 } from 'lucide-react';
-import { ExamAttempt, UserProfile, ExamMode } from '../types';
+import { ExamAttempt, UserProfile, ExamMode, ArcadeStats, ArcadeGameId } from '../types';
+import { ARCADE_GAMES } from '../data/arcadeContent';
 import { StudentProgressAnalytics } from './StudentProgressAnalytics';
 
 interface StudentDashboardProps {
   user: UserProfile;
   examHistory: ExamAttempt[];
+  arcadeStats?: ArcadeStats;
   activeTab?: 'practice' | 'progress';
   onTabChange?: (tab: 'practice' | 'progress') => void;
   onStartExam: (mode: ExamMode) => void;
   onViewResult: (exam: ExamAttempt) => void;
   onOpenMistakes: () => void;
+  onOpenArcade?: (gameId?: ArcadeGameId) => void;
 }
 
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   user,
   examHistory,
+  arcadeStats,
   activeTab: externalTab,
   onTabChange,
   onStartExam,
   onViewResult,
   onOpenMistakes,
+  onOpenArcade,
 }) => {
   const [internalTab, setInternalTab] = useState<'practice' | 'progress'>('practice');
   const activeTab = externalTab !== undefined ? externalTab : internalTab;
@@ -127,11 +135,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             <button
               id="student-dash-view-progress-btn"
               onClick={() => handleSetTab('progress')}
-              className="px-5 py-3 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-white font-bold text-sm border border-indigo-700/80 flex items-center gap-2 shadow-xs transition-all"
+              className="px-5 py-3 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-white font-bold text-sm border border-indigo-700/80 flex items-center gap-2 shadow-xs transition-all cursor-pointer"
             >
               <BarChart3 className="w-4 h-4 text-emerald-400" />
-              Progress & Analytics
+              Progress &amp; Analytics
             </button>
+            {onOpenArcade && (
+              <button
+                id="student-dash-open-arcade-btn"
+                onClick={() => onOpenArcade()}
+                className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+              >
+                <Gamepad2 className="w-4 h-4" />
+                Play &amp; Learn Arcade
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -347,7 +365,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
               <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">GCSE Physics</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                Energy, Electricity, Particle Model, Radiation, Forces, Waves, Magnetism & Space.
+                Energy, Electricity, Particle Model, Radiation, Forces, Waves, Magnetism &amp; Space.
               </p>
             </div>
             <button
@@ -359,6 +377,68 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Play & Learn Arcade Quick Launcher */}
+      {onOpenArcade && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                <Gamepad2 className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                  Play &amp; Learn Arcade
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Build speed, equation recall, and reasoning skills through interactive mini-games.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs font-bold tabular-nums">
+              <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+                <Trophy className="w-4 h-4" />
+                <span>{arcadeStats?.totalXp || 0} XP</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
+                <Flame className="w-4 h-4" />
+                <span>{arcadeStats?.bestStreak || 0}× Best Streak</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenArcade()}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 text-white font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Open Full Arcade
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {ARCADE_GAMES.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onOpenArcade(g.id)}
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-left flex flex-col justify-between gap-2 transition-colors cursor-pointer"
+              >
+                <div>
+                  <div className="text-xs font-black text-slate-900 dark:text-slate-100">
+                    {g.title}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    {g.estimatedTime} · Best: {arcadeStats?.highScores[g.id] || 0} pts
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-blue-800 dark:text-blue-300 inline-flex items-center gap-1">
+                  Play <ChevronRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Recent Examinations History */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">

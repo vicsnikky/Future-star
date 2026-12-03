@@ -36,5 +36,31 @@ service cloud.firestore {
     match /system_config/{configId} {
       allow read, write: if true;
     }
+
+    function isValidArcadeId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidArcadeProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'totalXp', 'gamesPlayed', 'bestStreak', 'highScores', 'unlockedBadges']) &&
+        data.keys().hasOnly(['uid', 'totalXp', 'gamesPlayed', 'bestStreak', 'highScores', 'unlockedBadges', 'lastPlayedAt', 'recentMissed']) &&
+        data.uid is string && data.uid == userId &&
+        data.totalXp is number && data.totalXp >= 0 &&
+        data.gamesPlayed is number && data.gamesPlayed >= 0 &&
+        data.bestStreak is number && data.bestStreak >= 0 &&
+        data.highScores is map &&
+        data.highScores.keys().hasOnly(['streak_sprint', 'pair_match', 'science_hunter', 'survival_ladder', 'cipher_breaker']) &&
+        data.unlockedBadges is list && data.unlockedBadges.size() <= 20 &&
+        (!('lastPlayedAt' in data) || (data.lastPlayedAt is string && data.lastPlayedAt.size() <= 64)) &&
+        (!('recentMissed' in data) || (data.recentMissed is list && data.recentMissed.size() <= 25));
+    }
+
+    // Play & Learn Arcade profiles: strictly owner read/write with schema validation
+    match /arcade_profiles/{userId} {
+      allow get: if isValidArcadeId(userId) && isAuthenticated() && request.auth.uid == userId;
+      allow list: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create, update: if isValidArcadeId(userId) && isAuthenticated() && request.auth.uid == userId && isValidArcadeProfile(request.resource.data, userId);
+      allow delete: if false;
+    }
   }
 }

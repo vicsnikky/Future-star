@@ -10,7 +10,7 @@ export interface PhysicsEquation {
   tier: 'Foundation & Higher' | 'Higher Tier Only';
 }
 
-const PHYSICS_EQUATIONS: PhysicsEquation[] = [
+export const PHYSICS_EQUATIONS: PhysicsEquation[] = [
   {
     id: 1,
     title: 'Kinetic energy',

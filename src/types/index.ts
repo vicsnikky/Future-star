@@ -82,3 +82,59 @@ export interface ExamDifficultyConfig {
   hardCount: number;
   negativeMarking: boolean;
 }
+
+export type ArcadeGameId =
+  | 'streak_sprint'
+  | 'pair_match'
+  | 'science_hunter'
+  | 'survival_ladder'
+  | 'cipher_breaker';
+
+export type ArcadeGameState =
+  | 'TITLE_MENU'
+  | 'PLAYING'
+  | 'PAUSED'
+  | 'ROUND_SUMMARY'
+  | 'GAME_OVER';
+
+export type ArcadeBadgeId =
+  | 'first_run'
+  | 'streak_5'
+  | 'streak_12'
+  | 'xp_500'
+  | 'xp_2000'
+  | 'speed_matcher'
+  | 'science_scout'
+  | 'cipher_master'
+  | 'survivor_tier3';
+
+export interface ArcadeBadgeDef {
+  id: ArcadeBadgeId;
+  title: string;
+  description: string;
+  criteria: string;
+}
+
+export interface ArcadeMissedItem {
+  id: string;
+  gameId: ArcadeGameId;
+  subject: SubjectType;
+  topic: string;
+  prompt: string;
+  userAnswer: string;
+  correctAnswer: string;
+  explanation: string;
+  questionObj?: Question;
+}
+
+export interface ArcadeStats {
+  uid: string;
+  totalXp: number;
+  gamesPlayed: number;
+  bestStreak: number;
+  highScores: Record<ArcadeGameId, number>;
+  unlockedBadges: ArcadeBadgeId[];
+  lastPlayedAt?: string;
+  recentMissed: ArcadeMissedItem[];
+}
+

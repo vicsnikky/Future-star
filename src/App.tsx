@@ -8,7 +8,9 @@ import {
   Question,
   ExamMode,
   PdfDocument,
-  ExamDifficultyConfig
+  ExamDifficultyConfig,
+  ArcadeStats,
+  ArcadeGameId
 } from './types';
 import {
   ensureSeedQuestionsLoaded,
@@ -19,7 +21,10 @@ import {
   getStudentExamHistory,
   getPdfDocuments,
   getExamConfig,
+  getArcadeStats,
+  saveArcadeStats
 } from './services/dbService';
+import { createInitialArcadeStats } from './data/arcadeContent';
 import { buildDynamic50Exam, shuffleArray } from './services/examEngine';
 import { sanitizeQuestion, deduplicateQuestions, normalizeQuestionText } from './services/questionSanitizer';
 import { SEED_QUESTIONS } from './data/seedQuestions';
@@ -34,6 +39,7 @@ import { StudentDashboard } from './components/StudentDashboard';
 import { MyMistakes } from './components/MyMistakes';
 import { AdminDashboard } from './components/AdminDashboard';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { PlayAndLearnArcade } from './components/PlayAndLearnArcade';
 import {
   BookOpen,
   LogOut,
@@ -45,18 +51,34 @@ import {
   TrendingUp,
   Moon,
   Sun,
-  Keyboard
+  Keyboard,
+  Gamepad2
 } from 'lucide-react';
+
+function getOrCreateGuestUid(): string {
+  if (typeof window === 'undefined') return 'guest-default';
+  let guestUid = localStorage.getItem('fs_guest_uid');
+  if (!guestUid) {
+    guestUid = `guest-${Date.now()}`;
+    localStorage.setItem('fs_guest_uid', guestUid);
+  }
+  return guestUid;
+}
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
 
-  // App views: 'landing' | 'student_dashboard' | 'admin_dashboard' | 'active_exam' | 'exam_result' | 'my_mistakes'
+  // App views: 'landing' | 'student_dashboard' | 'admin_dashboard' | 'active_exam' | 'exam_result' | 'my_mistakes' | 'arcade'
   const [currentView, setCurrentView] = useState<
-    'landing' | 'student_dashboard' | 'admin_dashboard' | 'active_exam' | 'exam_result' | 'my_mistakes'
+    'landing' | 'student_dashboard' | 'admin_dashboard' | 'active_exam' | 'exam_result' | 'my_mistakes' | 'arcade'
   >('landing');
   const [studentDashboardTab, setStudentDashboardTab] = useState<'practice' | 'progress'>('practice');
+  const [arcadeInitialGame, setArcadeInitialGame] = useState<ArcadeGameId | null>(null);
+  const [arcadeLevelPref, setArcadeLevelPref] = useState<string>('All Levels (Mixed Progression)');
+  const [arcadeStats, setArcadeStats] = useState<ArcadeStats>(() =>
+    createInitialArcadeStats(getOrCreateGuestUid())
+  );
 
   // Dark mode state with persistence
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -215,6 +237,33 @@ export default function App() {
     }
   }, [currentUser]);
 
+  // Load Play & Learn Arcade stats for signed-in student or guest
+  useEffect(() => {
+    let active = true;
+    async function loadArcade() {
+      const uid = currentUser?.uid || getOrCreateGuestUid();
+      const loaded = await getArcadeStats(uid, Boolean(currentUser));
+      if (active) {
+        setArcadeStats(loaded);
+      }
+    }
+    loadArcade();
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
+
+  const handleUpdateArcadeStats = async (nextStats: ArcadeStats) => {
+    setArcadeStats(nextStats);
+    await saveArcadeStats(nextStats, Boolean(currentUser));
+  };
+
+  const handleOpenArcade = (gameId?: ArcadeGameId, level?: string) => {
+    setArcadeInitialGame(gameId || null);
+    setArcadeLevelPref(level || currentUser?.educationLevel || 'All Levels (Mixed Progression)');
+    setCurrentView('arcade');
+  };
+
   // Start Examination flow
   const handleStartExamFlow = async (
     candidateName: string,
@@ -357,7 +406,7 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setCurrentView('my_mistakes')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                         currentView === 'my_mistakes'
                           ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-900 dark:text-blue-300'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -365,6 +414,18 @@ export default function App() {
                     >
                       <Target className="w-3.5 h-3.5 inline mr-1" />
                       My Mistakes
+                    </button>
+                    <button
+                      id="nav-play-learn-arcade-btn"
+                      onClick={() => handleOpenArcade()}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                        currentView === 'arcade'
+                          ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-900 dark:text-blue-300'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      <Gamepad2 className="w-3.5 h-3.5 inline mr-1 text-indigo-600 dark:text-indigo-400" />
+                      Play &amp; Learn
                     </button>
                   </>
                 ) : (
@@ -452,7 +513,83 @@ export default function App() {
             isDarkMode={isDarkMode}
             onToggleDarkMode={toggleDarkMode}
             onOpenShortcuts={() => setShowGlobalShortcutsModal(true)}
+            onOpenArcade={(gameId, lvl) => handleOpenArcade(gameId, lvl)}
           />
+        )}
+
+        {/* Play & Learn Arcade View (Available to both Learners & Guests) */}
+        {currentView === 'arcade' && (
+          <div>
+            {!currentUser && (
+              <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentView('landing')}
+                    className="flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <img
+                      src="https://i.ibb.co/9mXgHJMv/logo1.jpg"
+                      alt="FUTURE STARS Logo"
+                      className="w-9 h-9 rounded-xl object-contain bg-white border border-slate-200 dark:border-slate-700"
+                      referrerPolicy="no-referrer"
+                    />
+                    <span className="font-extrabold text-base text-blue-950 dark:text-blue-100">
+                      FUTURE STARS
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleDarkMode}
+                      className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      aria-label="Toggle dark mode"
+                    >
+                      {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsAuthModalOpen(true)}
+                      className="px-4 py-2 rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Sign In to Save Cloud XP
+                    </button>
+                  </div>
+                </div>
+              </header>
+            )}
+            <PlayAndLearnArcade
+              stats={arcadeStats}
+              defaultLevel={arcadeLevelPref}
+              initialGameId={arcadeInitialGame}
+              onUpdateStats={handleUpdateArcadeStats}
+              onBack={() => setCurrentView(currentUser ? (currentUser.role === 'admin' ? 'admin_dashboard' : 'student_dashboard') : 'landing')}
+              onPracticeMissedQuestions={(qs) => {
+                const candidateName = currentUser?.displayName || 'Arcade Learner';
+                const uniqueMissed = deduplicateQuestions(qs);
+                if (uniqueMissed.length === 0) return;
+                const count = uniqueMissed.length;
+                const newExam: ExamAttempt = {
+                  id: `exam-arcade-review-${Date.now()}`,
+                  studentId: currentUser?.uid || getOrCreateGuestUid(),
+                  studentName: candidateName,
+                  studentEmail: currentUser?.email || 'arcade@futurestars.edu',
+                  isRegistered: Boolean(currentUser),
+                  subject: 'Mixed',
+                  schoolLevel: arcadeLevelPref,
+                  startTime: new Date().toISOString(),
+                  durationMinutes: Math.max(10, Math.ceil(count * 1.2)),
+                  totalQuestions: count,
+                  questions: uniqueMissed,
+                  studentAnswers: {},
+                  flaggedQuestions: [],
+                  status: 'in_progress',
+                };
+                setActiveExam(newExam);
+                setCurrentView('active_exam');
+              }}
+            />
+          </div>
         )}
 
         {/* Student Dashboard */}
@@ -461,6 +598,7 @@ export default function App() {
             <StudentDashboard
               user={currentUser}
               examHistory={examHistory}
+              arcadeStats={arcadeStats}
               activeTab={studentDashboardTab}
               onTabChange={setStudentDashboardTab}
               onStartExam={(mode) => {
@@ -473,6 +611,7 @@ export default function App() {
                 setCurrentView('exam_result');
               }}
               onOpenMistakes={() => setCurrentView('my_mistakes')}
+              onOpenArcade={(gameId) => handleOpenArcade(gameId)}
             />
           </main>
         )}

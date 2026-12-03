@@ -14,7 +14,7 @@ export function shuffleArray<T>(array: T[]): T[] {
 /**
  * Normalizes a requested schoolLevel string into a canonical matching key.
  */
-function normalizeLevelKey(level?: string): 'primary' | 'ks3' | 'gcse' | 'alevel' | 'higher' | 'all' {
+export function normalizeLevelKey(level?: string): 'primary' | 'ks3' | 'gcse' | 'alevel' | 'higher' | 'all' {
   if (!level) return 'all';
   const low = level.toLowerCase();
   if (low.includes('all')) return 'all';
@@ -77,7 +77,7 @@ export function doesQuestionMatchLevel(q: Question, schoolLevel?: string): boole
 /**
  * Generates level-appropriate procedural fallback questions if targetCount exceeds the curated bank.
  */
-function generateLevelProceduralQuestion(
+export function generateLevelProceduralQuestion(
   subject: SubjectType,
   counter: number,
   levelKey: 'primary' | 'ks3' | 'gcse' | 'alevel' | 'higher' | 'all'

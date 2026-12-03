@@ -13,7 +13,7 @@ export interface PeriodicElement {
   shells?: string;
 }
 
-const PERIODIC_ELEMENTS: PeriodicElement[] = [
+export const PERIODIC_ELEMENTS: PeriodicElement[] = [
   // Period 1
   { z: 1, symbol: 'H', name: 'Hydrogen', mass: '1', row: 1, col: 1, groupLabel: 'Non-metal', category: 'non-metal', shells: '1' },
   { z: 2, symbol: 'He', name: 'Helium', mass: '4', row: 1, col: 18, groupLabel: 'Group 0', category: 'noble-gas', shells: '2' },

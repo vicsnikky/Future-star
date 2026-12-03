@@ -71,6 +71,22 @@
         "status": { "type": "string", "description": "Processing status" }
       },
       "required": ["id", "name", "uploadedAt", "status"]
+    },
+    "ArcadeProfile": {
+      "title": "ArcadeProfile",
+      "description": "Learner Play & Learn Arcade XP, streaks, high scores, and unlocked mastery badges",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "totalXp": { "type": "number", "description": "Cumulative Arcade XP" },
+        "gamesPlayed": { "type": "number", "description": "Total completed Arcade sessions" },
+        "bestStreak": { "type": "number", "description": "Best consecutive correct answer streak" },
+        "highScores": { "type": "object", "description": "Personal high scores per game mode" },
+        "unlockedBadges": { "type": "array", "description": "Unlocked Arcade badge IDs" },
+        "lastPlayedAt": { "type": "string", "description": "ISO timestamp of latest completed run" },
+        "recentMissed": { "type": "array", "description": "Bounded recent missed Arcade items for revision" }
+      },
+      "required": ["uid", "totalXp", "gamesPlayed", "bestStreak", "highScores", "unlockedBadges"]
     }
   },
   "firestore": {
@@ -89,6 +105,10 @@
     "/pdf_documents/{docId}": {
       "schema": { "$ref": "#/entities/PdfDocument" },
       "description": "Past paper PDF extraction documents"
+    },
+    "/arcade_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/ArcadeProfile" },
+      "description": "Learner Play & Learn Arcade XP, streaks, high scores, and mastery badges"
     }
   }
 }
