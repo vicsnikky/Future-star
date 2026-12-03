@@ -418,11 +418,13 @@ export function evaluateArcadeBadges(
   if (latestGameId === 'science_hunter' && (latestScore || 0) >= 240) earned.add('science_scout');
   if (latestGameId === 'cipher_breaker' && (latestScore || 0) >= 200) earned.add('cipher_master');
   if (latestGameId === 'survival_ladder' && (latestScore || 0) >= 300) earned.add('survivor_tier3');
+  if (latestGameId === 'starlight_flight_3d' && (latestScore || 0) >= 300) earned.add('starlight_ace');
 
   if ((stats.highScores.pair_match || 0) >= 200) earned.add('speed_matcher');
   if ((stats.highScores.science_hunter || 0) >= 240) earned.add('science_scout');
   if ((stats.highScores.cipher_breaker || 0) >= 200) earned.add('cipher_master');
   if ((stats.highScores.survival_ladder || 0) >= 300) earned.add('survivor_tier3');
+  if ((stats.highScores.starlight_flight_3d || 0) >= 300) earned.add('starlight_ace');
 
   return Array.from(earned);
 }
@@ -463,6 +465,7 @@ export async function getArcadeStats(uid: string, isRegistered: boolean): Promis
           gamesPlayed: Math.max(localStats.gamesPlayed, remote.gamesPlayed || 0),
           bestStreak: Math.max(localStats.bestStreak, remote.bestStreak || 0),
           highScores: {
+            starlight_flight_3d: Math.max(localStats.highScores.starlight_flight_3d || 0, remote.highScores?.starlight_flight_3d || 0),
             streak_sprint: Math.max(localStats.highScores.streak_sprint, remote.highScores?.streak_sprint || 0),
             pair_match: Math.max(localStats.highScores.pair_match, remote.highScores?.pair_match || 0),
             science_hunter: Math.max(localStats.highScores.science_hunter, remote.highScores?.science_hunter || 0),

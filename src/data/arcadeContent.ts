@@ -6,6 +6,7 @@ export interface ArcadeGameMeta {
   id: ArcadeGameId;
   title: string;
   subtitle: string;
+  dimensionLabel?: '3D WebGL' | '2D Canvas';
   tagline: string;
   subjectsLabel: string;
   estimatedTime: string;
@@ -16,9 +17,26 @@ export interface ArcadeGameMeta {
 
 export const ARCADE_GAMES: ArcadeGameMeta[] = [
   {
+    id: 'starlight_flight_3d',
+    title: 'Starlight Gate Flight 3D',
+    subtitle: '3D Spatial Arena · All Subjects',
+    dimensionLabel: '3D WebGL',
+    tagline: 'Pilot a 3D starcraft through glowing answer gates across an illuminated star canyon. Bank left/right or tap lanes to lock in answers!',
+    subjectsLabel: 'Maths, English, Reasoning, Chemistry, Physics',
+    estimatedTime: '90s flight',
+    howToPlay: [
+      'Read the live question at the top of your cockpit visor.',
+      'Steer your 3D craft into Gate A, B, C, or D using Arrow keys, A/D, 1–4, or by tapping a lane.',
+      'Consecutive gate hits accelerate speed and multiply XP up to 5×. Wrong gates pause briefly with a worked explanation.'
+    ],
+    accentBg: 'bg-indigo-100 dark:bg-indigo-950',
+    accentText: 'text-indigo-900 dark:text-indigo-300'
+  },
+  {
     id: 'streak_sprint',
     title: '60-Second Streak Sprint',
     subtitle: 'All Subjects · All Education Levels',
+    dimensionLabel: '2D Canvas',
     tagline: 'Answer rapid-fire questions before the clock hits zero. Build consecutive streaks to multiply your score up to 5×.',
     subjectsLabel: 'Maths, English, Reasoning, Chemistry, Physics',
     estimatedTime: '60s rounds',
@@ -147,6 +165,12 @@ export const ARCADE_BADGES: ArcadeBadgeDef[] = [
     title: 'Summit Climber',
     description: 'Score 300+ points in 3-Lives Survival Ladder.',
     criteria: '300+ Survival score'
+  },
+  {
+    id: 'starlight_ace',
+    title: 'Starlight Pilot',
+    description: 'Score 300+ points in Starlight Gate Flight 3D.',
+    criteria: '300+ 3D Flight score'
   }
 ];
 
@@ -157,6 +181,7 @@ export function createInitialArcadeStats(uid: string): ArcadeStats {
     gamesPlayed: 0,
     bestStreak: 0,
     highScores: {
+      starlight_flight_3d: 0,
       streak_sprint: 0,
       pair_match: 0,
       science_hunter: 0,

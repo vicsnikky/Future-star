@@ -15,7 +15,8 @@ import {
   ChevronRight,
   CheckCircle2,
   Lock,
-  BookOpen
+  BookOpen,
+  Rocket
 } from 'lucide-react';
 import {
   ArcadeGameId,
@@ -27,6 +28,7 @@ import { ARCADE_BADGES, ARCADE_GAMES } from '../data/arcadeContent';
 import { ArcadeSubjectFilter } from './arcade/arcadeEngine';
 import { evaluateArcadeBadges } from '../services/dbService';
 import { isArcadeMuted, setArcadeMuted } from '../utils/arcadeSound';
+import { StarlightFlight3DGame } from './arcade/StarlightFlight3DGame';
 import { StreakSprintGame } from './arcade/StreakSprintGame';
 import { PairMatchGame } from './arcade/PairMatchGame';
 import { ScienceHunterGame } from './arcade/ScienceHunterGame';
@@ -128,6 +130,8 @@ export const PlayAndLearnArcade: React.FC<PlayAndLearnArcadeProps> = ({
 
   const renderGameIcon = (id: ArcadeGameId) => {
     switch (id) {
+      case 'starlight_flight_3d':
+        return <Rocket className="w-6 h-6" />;
       case 'streak_sprint':
         return <Zap className="w-6 h-6" />;
       case 'pair_match':
@@ -254,6 +258,16 @@ export const PlayAndLearnArcade: React.FC<PlayAndLearnArcadeProps> = ({
       {/* Active Game View OR Hub Browser */}
       {activeGameId ? (
         <div>
+          {activeGameId === 'starlight_flight_3d' && (
+            <StarlightFlight3DGame
+              schoolLevel={selectedLevel}
+              initialSubject={selectedSubject}
+              highScore={stats.highScores.starlight_flight_3d || 0}
+              onCompleteRun={handleCompleteRun}
+              onExit={() => setActiveGameId(null)}
+              onPracticeMissedQuestions={onPracticeMissedQuestions}
+            />
+          )}
           {activeGameId === 'streak_sprint' && (
             <StreakSprintGame
               schoolLevel={selectedLevel}
@@ -386,7 +400,8 @@ export const PlayAndLearnArcade: React.FC<PlayAndLearnArcadeProps> = ({
 
                       <div>
                         <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          {game.subtitle} · {game.estimatedTime}
+                          {game.subtitle}
+                          {game.dimensionLabel ? ` · ${game.dimensionLabel}` : ''} · {game.estimatedTime}
                         </p>
                         <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 mt-0.5">
                           {game.title}

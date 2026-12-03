@@ -84,6 +84,7 @@ export interface ExamDifficultyConfig {
 }
 
 export type ArcadeGameId =
+  | 'starlight_flight_3d'
   | 'streak_sprint'
   | 'pair_match'
   | 'science_hunter'
@@ -106,7 +107,8 @@ export type ArcadeBadgeId =
   | 'speed_matcher'
   | 'science_scout'
   | 'cipher_master'
-  | 'survivor_tier3';
+  | 'survivor_tier3'
+  | 'starlight_ace';
 
 export interface ArcadeBadgeDef {
   id: ArcadeBadgeId;

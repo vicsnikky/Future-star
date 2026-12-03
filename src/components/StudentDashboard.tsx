@@ -415,7 +415,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {ARCADE_GAMES.map((g) => (
               <button
                 key={g.id}
@@ -428,7 +428,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {g.title}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    {g.estimatedTime} · Best: {arcadeStats?.highScores[g.id] || 0} pts
+                    {g.dimensionLabel ? `${g.dimensionLabel} · ` : ''}{g.estimatedTime} · Best: {arcadeStats?.highScores[g.id] || 0} pts
                   </div>
                 </div>
                 <span className="text-xs font-bold text-blue-800 dark:text-blue-300 inline-flex items-center gap-1">

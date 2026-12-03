@@ -19,6 +19,7 @@ import {
 import { ARCADE_GAMES } from '../../data/arcadeContent';
 import { ArcadeSubjectFilter, buildArcadeQuestionDeck } from './arcadeEngine';
 import { ArcadeResultCard } from './ArcadeResultCard';
+import { ArcadeCanvasStage } from './ArcadeCanvasStage';
 import {
   playClick,
   playCombo,
@@ -67,6 +68,8 @@ export const StreakSprintGame: React.FC<StreakSprintGameProps> = ({
   const [missedItems, setMissedItems] = useState<ArcadeMissedItem[]>([]);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
   const [isFeedbackLocked, setIsFeedbackLocked] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [burstPositive, setBurstPositive] = useState(true);
 
   const reportedRef = useRef(false);
   const feedbackTimeoutRef = useRef<number | null>(null);
@@ -170,9 +173,13 @@ export const StreakSprintGame: React.FC<StreakSprintGameProps> = ({
         setBestStreak(prev => Math.max(prev, nextStreak));
         setCorrectCount(prev => prev + 1);
         setScore(prev => prev + earned);
+        setBurstPositive(true);
+        setBurstKey(prev => prev + 1);
       } else {
         playWrong();
         setStreak(0);
+        setBurstPositive(false);
+        setBurstKey(prev => prev + 1);
         setMissedItems(prev => [
           ...prev,
           {
@@ -425,6 +432,16 @@ export const StreakSprintGame: React.FC<StreakSprintGameProps> = ({
           style={{ width: `${Math.max(0, (timeLeft / ROUND_SECONDS) * 100)}%` }}
         />
       </div>
+
+      {/* 2D Animated Momentum & Particle Canvas */}
+      <ArcadeCanvasStage
+        variant="sprint"
+        progressCount={correctCount}
+        streak={streak}
+        multiplier={multiplier}
+        burstKey={burstKey}
+        burstPositive={burstPositive}
+      />
 
       {/* Active Question Stage */}
       {currentQuestion && (

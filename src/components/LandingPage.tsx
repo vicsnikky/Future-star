@@ -723,7 +723,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onOpenArcade(undefined, subjectLevelFilter)}
                 className="min-h-[44px] px-6 py-3 rounded-xl bg-blue-900 dark:bg-blue-600 hover:bg-blue-800 text-white font-bold text-sm flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
               >
-                <span>Explore All 5 Games</span>
+                <span>Explore All 6 Games</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -736,7 +736,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="text-xs font-bold text-blue-800 dark:text-blue-300">
-                      {game.subtitle} · {game.estimatedTime}
+                      {game.subtitle}
+                      {game.dimensionLabel ? ` · ${game.dimensionLabel}` : ''} · {game.estimatedTime}
                     </div>
                     <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
                       {game.title}

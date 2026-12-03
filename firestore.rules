@@ -49,7 +49,7 @@ service cloud.firestore {
         data.gamesPlayed is number && data.gamesPlayed >= 0 &&
         data.bestStreak is number && data.bestStreak >= 0 &&
         data.highScores is map &&
-        data.highScores.keys().hasOnly(['streak_sprint', 'pair_match', 'science_hunter', 'survival_ladder', 'cipher_breaker']) &&
+        data.highScores.keys().hasOnly(['starlight_flight_3d', 'streak_sprint', 'pair_match', 'science_hunter', 'survival_ladder', 'cipher_breaker']) &&
         data.unlockedBadges is list && data.unlockedBadges.size() <= 20 &&
         (!('lastPlayedAt' in data) || (data.lastPlayedAt is string && data.lastPlayedAt.size() <= 64)) &&
         (!('recentMissed' in data) || (data.recentMissed is list && data.recentMissed.size() <= 25));

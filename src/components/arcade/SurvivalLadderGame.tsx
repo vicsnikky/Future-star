@@ -13,6 +13,7 @@ import { ArcadeGameState, ArcadeMissedItem, Question } from '../../types';
 import { ARCADE_GAMES } from '../../data/arcadeContent';
 import { ArcadeSubjectFilter, buildArcadeQuestionDeck } from './arcadeEngine';
 import { ArcadeResultCard } from './ArcadeResultCard';
+import { ArcadeCanvasStage } from './ArcadeCanvasStage';
 import {
   playClick,
   playCombo,
@@ -67,6 +68,8 @@ export const SurvivalLadderGame: React.FC<SurvivalLadderGameProps> = ({
     picked: string;
   } | null>(null);
   const [correctFlash, setCorrectFlash] = useState<string | null>(null);
+  const [burstKey, setBurstKey] = useState(0);
+  const [burstPositive, setBurstPositive] = useState(true);
 
   const reportedRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
@@ -187,6 +190,8 @@ export const SurvivalLadderGame: React.FC<SurvivalLadderGameProps> = ({
       setBestStreak(prev => Math.max(prev, nextStreak));
       setCorrectCount(prev => prev + 1);
       setCorrectFlash(opt);
+      setBurstPositive(true);
+      setBurstKey(prev => prev + 1);
 
       flashTimerRef.current = window.setTimeout(() => {
         setCorrectFlash(null);
@@ -201,6 +206,8 @@ export const SurvivalLadderGame: React.FC<SurvivalLadderGameProps> = ({
       const nextLives = lives - 1;
       setLives(nextLives);
       setStreak(0);
+      setBurstPositive(false);
+      setBurstKey(prev => prev + 1);
       setMissedItems(prev => [
         ...prev,
         {
@@ -366,6 +373,15 @@ export const SurvivalLadderGame: React.FC<SurvivalLadderGameProps> = ({
           Quit Climb
         </button>
       </div>
+
+      {/* 2D Animated Climber Ascent Canvas */}
+      <ArcadeCanvasStage
+        variant="ladder"
+        progressCount={correctCount}
+        streak={streak}
+        burstKey={burstKey}
+        burstPositive={burstPositive}
+      />
 
       {currentQuestion && (
         <div className="p-6 sm:p-8 space-y-6">
